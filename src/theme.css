@@ -367,11 +367,6 @@
     --icon-color: var(--cl-accent-ink);
   }
 
-  /* Account names are bold by default, which stacks with bold unread folders. */
-  #folderTree li[data-server-type] > .container > .name {
-    font-weight: normal !important;
-  }
-
   /* Gap above every account that follows another row: between two accounts,
      and where the accounts start after the unified folders. Each account's
      folders stay together, so the accounts read as separate blocks. */
