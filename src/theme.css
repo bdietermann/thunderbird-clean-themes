@@ -210,6 +210,12 @@
       box-shadow: none !important;
     }
 
+    /* Bold title on the active tab. Tabs take their width from the strip,
+       not their title, so the others don't move. */
+    &[selected] .tab-text {
+      font-weight: bold !important;
+    }
+
     & .tab-background {
       border-radius: var(--cl-radius) !important;
     }
