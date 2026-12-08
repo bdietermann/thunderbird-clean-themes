@@ -100,8 +100,9 @@
     --list-container-background-selected-current-focused: var(--cl-pill) !important;
 
     /* Folder icons: one colour, the text colour, like the icons in the spaces
-       bar. Account icons keep their own rule in section 4; a colour set on
-       a single folder still wins. */
+       bar. The folder pane hides them (section 4), but folder menus and
+       pickers still show them. Account icons keep their own rule in
+       section 4; a colour set on a single folder still wins. */
     --folder-color-inbox: var(--cl-text) !important;
     --folder-color-draft: var(--cl-text) !important;
     --folder-color-sent: var(--cl-text) !important;
@@ -365,6 +366,13 @@
      Thunderbird's own rule, which has the same selector otherwise. */
   #folderTree li[data-server-type][data-server-key] > .container > .icon {
     --icon-color: var(--cl-accent-ink);
+  }
+
+  /* Folder rows show only their name: the account row is the one icon left.
+     Folder rows carry no [data-server-type], account rows always do. This
+     also covers the top-level rows of the unified folders mode. */
+  #folderTree li:not([data-server-type]) > .container > .icon {
+    display: none !important;
   }
 
   /* Gap above every account that follows another row: between two accounts,
