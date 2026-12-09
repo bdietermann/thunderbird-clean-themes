@@ -315,6 +315,12 @@
     fill: transparent !important;
   }
 
+  /* Same for the menu that opens from the Spaces button (spaces bar
+     hidden): its items' icons are outline only too. */
+  .spaces-popup-menuitem :is(image, .menu-icon) {
+    fill: transparent !important;
+  }
+
   /* Spaces (mail, address book, calendar, ...) sit at the bottom, just
      above settings, instead of at the top. The bar is a flex column
      whose add-on container takes the free space; reordering puts that
