@@ -544,6 +544,17 @@
   }
 
   /* ---------- 5. List header and quick filter bar ---------- */
+  /* Headers above the message list, the calendar views (date, Today,
+     Day/Week/Month) and the task list ("Add a task"): the content colour,
+     the same as the list or view below them. Thunderbird paints the first
+     two with --color-surface-base and the task header with
+     --color-surface-subtle (#f8f8f8 in light mode). Set per element: those
+     variables also paint dialogs, settings and the account hub. */
+  :is(.list-header-bar:not([hidden]), #calendarViewHeader, #task-addition-box) {
+    background-color: var(--cl-content) !important;
+    background-image: none !important;
+  }
+
   .list-header-bar:not([hidden]) {
     border-block-end-color: transparent !important;
     padding-inline: 8px !important;
