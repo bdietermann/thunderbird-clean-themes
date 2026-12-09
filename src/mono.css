@@ -3,19 +3,20 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
  * Mono additions of the Clean themes. The build script appends this file
- * to src/theme.css for the three Mono themes. */
+ * to src/theme.css for the three Mono and the three Mono Extreme themes;
+ * Mono Extreme then adds src/mono-extreme.css. */
 
 /* ================================================================
- * Single-surface variant (Clean Mono Light, Dark and Auto).
- * Everything above is shared with Clean Light / Clean Dark; this block
- * is the only difference.
+ * Single-surface variant (Clean Mono Light, Dark and Auto; also the base
+ * of Clean Mono Extreme). Everything above is shared with Clean Light /
+ * Clean Dark; this block is the only difference.
  * ================================================================ */
 /* Same guard as theme.css: in high-contrast mode none of this applies and
    Thunderbird's own colours are used. */
 @media not (prefers-contrast) {
-  /* One surface: window header, spaces bar, tab strip, folder pane and
-     status bar all take the content colour. The tint is kept only as a
-     fill for the active tab and the compose toolbar. */
+  /* One surface: folder pane, message list, reader and status bar all take
+     the content colour. The tint is kept for the window header (menu bar,
+     toolbar, tabs), the spaces bar beside it and the compose toolbar. */
   :root {
     /* Every chrome rule in theme.css reads --cl-chrome, so pointing it at
        the content colour turns frame, spaces bar, folder pane and status bar
@@ -24,14 +25,16 @@
     --cl-chrome: var(--cl-content);
     /* The tint --cl-chrome had before (same light-dark pair as in section 1
        of theme.css), kept under a new name for the few places that still
-       use it: active tab and compose toolbar. */
+       use it: window header and compose toolbar. */
     --cl-header: light-dark(#f0f0f3, #29292c);
     /* Hides all pane dividers listed in section 4 of theme.css: with one
        surface there is no colour edge for the line to mark. */
     --cl-pane-divider: transparent;
-    /* Painted, not transparent: the window behind the bar is transparent
-       (see below). Thunderbird's own variable, so it needs !important. */
-    --spaces-bg-color: var(--cl-content) !important;
+    /* The spaces bar takes the header's tint, as in Clean Light / Dark, so
+       header and bar frame the single-surface panes. Painted, not
+       transparent: the window behind the bar is transparent (see below).
+       Thunderbird's own variable, so it needs !important. */
+    --spaces-bg-color: var(--cl-header) !important;
   }
 
   /* The window itself is transparent behind the spaces bar (Betterbird keeps
@@ -47,35 +50,25 @@
     box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-content) !important;
   }
 
-  /* Window header (search field, window buttons): content colour. The colour
-     sits on the toolbox, which spans the full window width and carries the
-     window's rounded top corners. The tab strip below it is painted too,
-     extended left underneath the spaces bar; that extension is not at a
-     window corner. */
+  /* Window header (menu bar, search toolbar, tab strip): the same as in
+     Clean Light / Dark, the tint with the active tab as a content-coloured
+     pill, so only the panes below are a single surface. The tokens are
+     pointed back at the tint inside the toolbox, so every header rule in
+     theme.css that reads them (toolbar, tab strip, menus) gets the tint;
+     the active tab keeps --cl-content from section 2 of theme.css. */
   #navigation-toolbox {
-    background-color: var(--cl-content) !important;
+    --cl-chrome: var(--cl-header);
+    --lwt-accent-color: var(--cl-header) !important;
+    --toolbar-background-color: var(--cl-header) !important;
+    background-color: var(--cl-header) !important;
   }
 
   #tabs-toolbar {
     /* The tab strip's own background, over the toolbox's. */
-    background-color: var(--cl-content) !important;
-    /* Same hard-shadow extension as for #messengerBody above, to fill the
-       strip's part of the area under the spaces bar. */
-    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-content) !important;
-  }
-
-  /* Tabs: the active tab is a tinted pill, the only tint in the window
-     chrome; inactive tabs have gray text. */
-  .tabmail-tab[selected] .tab-background {
-    /* .tab-background is the pill shape inside the tab; filling it, not the
-       tab, keeps Thunderbird's rounding and margins. */
     background-color: var(--cl-header) !important;
-  }
-
-  .tabmail-tab:not([selected]) {
-    /* Secondary text colour, so the active tab stands out by tint and by
-       text colour. */
-    color: var(--cl-text-2) !important;
+    /* Hard-shadow extension as for #messengerBody above, to fill the
+       strip's part of the area under the spaces bar. */
+    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-header) !important;
   }
 
   /* Compose window: the toolbar keeps the tint, so the formatting and

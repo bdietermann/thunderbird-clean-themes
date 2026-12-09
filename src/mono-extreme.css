@@ -1,0 +1,55 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Mono Extreme additions of the Clean themes. The build script appends
+ * this file after src/mono.css for the three Mono Extreme themes. */
+
+/* ================================================================
+ * Edge-to-edge variant (Clean Mono Extreme Light, Dark and Auto).
+ * Mono keeps the tinted header and spaces bar of Clean Light / Dark;
+ * here they take the content colour too, so the whole window is one
+ * surface. Only overrides of src/mono.css; same selectors, later in
+ * the file, so these win.
+ * ================================================================ */
+/* Same guard as theme.css: in high-contrast mode none of this applies and
+   Thunderbird's own colours are used. */
+@media not (prefers-contrast) {
+  :root {
+    /* Spaces bar in the content colour. Thunderbird's own variable, so it
+       needs !important. */
+    --spaces-bg-color: var(--cl-content) !important;
+  }
+
+  /* Window header (menu bar, search toolbar, window buttons): content
+     colour. The colour sits on the toolbox, which spans the full window
+     width and carries the window's rounded top corners. */
+  #navigation-toolbox {
+    --cl-chrome: var(--cl-content);
+    --lwt-accent-color: var(--cl-content) !important;
+    --toolbar-background-color: var(--cl-content) !important;
+    background-color: var(--cl-content) !important;
+  }
+
+  #tabs-toolbar {
+    /* The tab strip's own background, over the toolbox's. */
+    background-color: var(--cl-content) !important;
+    /* Same hard-shadow extension as for #messengerBody in mono.css, to fill
+       the strip's part of the area under the spaces bar. */
+    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-content) !important;
+  }
+
+  /* Tabs: on a content-coloured strip the active tab is a tinted pill, the
+     only tint in the window chrome; inactive tabs have gray text. */
+  .tabmail-tab[selected] .tab-background {
+    /* .tab-background is the pill shape inside the tab; filling it, not the
+       tab, keeps Thunderbird's rounding and margins. */
+    background-color: var(--cl-header) !important;
+  }
+
+  .tabmail-tab:not([selected]) {
+    /* Secondary text colour, so the active tab stands out by tint and by
+       text colour. */
+    color: var(--cl-text-2) !important;
+  }
+}

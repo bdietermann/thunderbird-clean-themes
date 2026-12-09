@@ -1,6 +1,6 @@
 # Clean themes for Thunderbird
 
-Six themes for Thunderbird and Betterbird that take out the boxes, borders and extra shades of gray. What is left is your mail, on two calm surfaces.
+Nine themes for Thunderbird and Betterbird that take out the boxes, borders and extra shades of gray. What is left is your mail, on two calm surfaces.
 
 ![Clean Light](screenshots/clean-light.webp)
 
@@ -8,12 +8,15 @@ Six themes for Thunderbird and Betterbird that take out the boxes, borders and e
 |---|---|
 | **Clean Light** | White for mail, a soft gray for the frame, tabs and folder pane |
 | **Clean Dark** | Near-black for mail, a lifted dark gray around it |
-| **Clean Mono Light** | White everywhere; spacing alone separates the folders from the list |
-| **Clean Mono Dark** | One dark surface from edge to edge |
+| **Clean Mono Light** | The soft gray header and spaces bar of Clean Light; below them white everywhere, and spacing alone separates the folders from the list |
+| **Clean Mono Dark** | The header and spaces bar of Clean Dark; below them one dark surface |
+| **Clean Mono Extreme Light** | White from edge to edge, header included |
+| **Clean Mono Extreme Dark** | One dark surface from edge to edge, header included |
 | **Clean Auto** | Clean Light or Clean Dark, following your system's light or dark setting |
 | **Clean Mono Auto** | Clean Mono Light or Clean Mono Dark, following your system's setting |
+| **Clean Mono Extreme Auto** | Clean Mono Extreme Light or Clean Mono Extreme Dark, following your system's setting |
 
-All six use your system's accent colour.
+All nine use your system's accent colour.
 
 Screenshots, a before-and-after comparison and more details: **https://celest-watches.com/clean-themes/**
 
@@ -22,7 +25,7 @@ Screenshots, a before-and-after comparison and more details: **https://celest-wa
 1. Download a theme's `.xpi` file from [Releases](https://github.com/bakatamas/thunderbird-clean-themes/releases). If your browser offers to install it, choose to save it.
 2. In Thunderbird, open the menu and choose **Add-ons and Themes**.
 3. Click the gear icon, choose **Install Add-on From File**, and pick the file.
-4. Under **Themes**, enable it. You can install all six and switch between them there.
+4. Under **Themes**, enable it. You can install all nine and switch between them there.
 
 To go back, enable one of Thunderbird's built-in themes in the same list.
 
@@ -49,13 +52,14 @@ The screenshots use a demo mailbox; every person, company and address in them is
 
 The themes share one stylesheet:
 
-- `src/theme.css` is used by all six themes
-- `src/mono.css` is appended to it for the three Mono themes
+- `src/theme.css` is used by all nine themes
+- `src/mono.css` is appended to it for the three Mono and the three Mono Extreme themes
+- `src/mono-extreme.css` is appended after that for the three Mono Extreme themes
 - `themes/<name>/manifest.json` holds each theme's name, version and colours
 
-`./build.sh` assembles the six `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest the microsite serves, all into `dist/`. It needs `sh`, `sed` and `zip`.
+`./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest the microsite serves, all into `dist/`. It needs `sh`, `sed` and `zip`.
 
-For a new version, change `"version"` in all six manifests, update the version line at the top of `conversations/conversations-clean.css` and `conversations/README.md`, add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
+For a new version, change `"version"` in all nine manifests, update the version line at the top of `conversations/conversations-clean.css` and `conversations/README.md`, add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
 
 ## Contributing
 

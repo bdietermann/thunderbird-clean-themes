@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Clean Mono Dark",
-  "description": "Fewer borders and a single surface colour everywhere. Dark.",
+  "description": "Fewer borders, a tinted header and one surface colour for the panes below. Dark.",
   "version": "1.1.7",
   "author": "Tamás Baka",
   "browser_specific_settings": {
@@ -15,7 +15,7 @@
     "colors": {
       "frame": "#29292c",
       "tab_background_text": "#f2f2f4",
-      "toolbar": "#1c1c1e",
+      "toolbar": "#29292c",
       "toolbar_field": "#3a3a3d",
       "toolbar_field_text": "#f2f2f4",
       "toolbar_field_border": "#4a4a4e"

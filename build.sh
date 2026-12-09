@@ -1,8 +1,9 @@
 #!/bin/sh
-# Builds the six theme files (.xpi) and the all-in-one zip into dist/.
+# Builds the nine theme files (.xpi) and the all-in-one zip into dist/.
 #
 # Each theme is themes/<name>/manifest.json plus a stylesheet assembled here:
-# src/theme.css, with src/mono.css appended for the Mono themes. The theme
+# src/theme.css, with src/mono.css appended for the Mono themes (and
+# src/mono-extreme.css after it for the Mono Extreme themes). The theme
 # name and version in the stylesheet header come from the manifest.
 #
 # Needs: sh, sed, zip. Run from anywhere: ./build.sh
@@ -59,6 +60,9 @@ for dir in themes/*/; do
   sed "s/@NAME@/$name_sed/; s/@VERSION@/$version/" src/theme.css > "$work/theme.css"
   case "$key" in
     *mono*) cat src/mono.css >> "$work/theme.css" ;;
+  esac
+  case "$key" in
+    *mono-extreme*) cat src/mono-extreme.css >> "$work/theme.css" ;;
   esac
 
   (cd "$work" && zip -qX "../../$key-$version.xpi" manifest.json theme.css)

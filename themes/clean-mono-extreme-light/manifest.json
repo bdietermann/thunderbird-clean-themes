@@ -1,0 +1,31 @@
+{
+  "manifest_version": 2,
+  "name": "Clean Mono Extreme Light",
+  "description": "One surface colour from edge to edge, header included. Light.",
+  "version": "1.1.7",
+  "author": "Tamás Baka",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clean-mono-extreme-light@tamasbaka.clean-themes",
+      "strict_min_version": "153.0",
+      "update_url": "https://celest-watches.com/clean-themes/updates.json"
+    }
+  },
+  "theme": {
+    "colors": {
+      "frame": "#f0f0f3",
+      "tab_background_text": "#1d1d1f",
+      "toolbar": "#ffffff",
+      "toolbar_field": "#ffffff",
+      "toolbar_field_text": "#1d1d1f",
+      "toolbar_field_border": "#d9d9de"
+    },
+    "properties": {
+      "color_scheme": "light",
+      "content_color_scheme": "light"
+    }
+  },
+  "theme_experiment": {
+    "stylesheet": "theme.css"
+  }
+}
