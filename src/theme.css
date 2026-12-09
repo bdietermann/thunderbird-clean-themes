@@ -277,6 +277,18 @@
     fill: transparent !important;
   }
 
+  /* Spaces (mail, address book, calendar, ...) sit at the bottom, just
+     above settings, instead of at the top. The bar is a flex column
+     whose add-on container takes the free space; reordering puts that
+     container (and add-on buttons) first, so the spaces drop down. */
+  .spaces-toolbar-top-container {
+    order: 1 !important;
+  }
+
+  .spaces-toolbar-bottom-container {
+    order: 2 !important;
+  }
+
   /* ---------- 3b. Status bar ---------- */
   /* Without manifest colours (the Auto themes) nothing paints the status bar,
      and on desktops with transparency the desktop shows through. Painted
