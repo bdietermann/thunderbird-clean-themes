@@ -173,12 +173,18 @@
     padding-inline-start: 6px !important;
   }
 
+  /* With the spaces bar hidden, the Spaces button sits before "File"
+     (section 3); the menus start after it. */
+  #titlebar:has(#spacesPinnedButton:not([hidden])) > #toolbar-menubar:not([autohide][inactive="true"]) {
+    padding-inline-start: calc(6px + var(--cl-spaces-button-width)) !important;
+  }
+
   /* Menus (File, Edit, ...) highlighted like toolbar buttons, the same as
-     the Spaces button beside them (section 3): button padding with 3px
+     the Spaces button before them (section 3): button padding with 3px
      above and below, rounded corners, and the toolbar button's hover
      colour and hover border, instead of the small flat menu highlight.
      Both get the same fixed height (one line of the menu font, the padding
-     and the border), so they line up whatever each one's content is. */
+     and the border), so the icon button lines up with the text menus. */
   #mail-menubar > menu,
   #spacesPinnedButton {
     box-sizing: border-box !important;
@@ -322,38 +328,43 @@
   }
 
   /* With the spaces bar hidden, Thunderbird puts a "Spaces Menu" button at
-     the start of the toolbar. Shown as the word "Spaces" in the menu font,
-     like the menus (File, Edit, ...), instead of an icon. The button has
-     no label of its own (only a tooltip), so the text is fixed and not
-     translated. A theme cannot add an access key, so no letter is
-     underlined. */
+     the start of the toolbar. It keeps its own icon (outline only, like
+     the spaces bar) and moves to the left of the menus (File, Edit, ...);
+     size and hover are shared with them (section 2). */
   #spacesPinnedButton {
-    /* Thunderbird's margin left a wide gap after Help. Size, padding and
-       hover are shared with the menus (section 2). */
     margin-inline-start: 0 !important;
+    inline-size: var(--cl-spaces-button-width) !important;
+    justify-content: center !important;
+    fill: transparent !important;
 
     & .toolbarbutton-icon {
-      display: none !important;
+      fill: transparent !important;
     }
+  }
 
-    /* The (now empty) icon stack still added height, making the button
-       taller than the menus. Taken out of the flow; it only carries the
-       unread badge, which now sits at the button's top corner. */
+  /* The button lives in the search toolbar, which sits to the right of the
+     menu bar, and CSS cannot move it into the menu bar. It is taken out of
+     the toolbar instead and placed, with anchor positioning, at the start
+     of the menu bar, which makes room for it (section 2). #titlebar is the
+     containing block, so the toolbar's overflow: hidden does not clip it.
+     Only while the menu bar shows: a menu bar hidden until Alt is pressed
+     takes no width, and the button then stays at the start of the toolbar,
+     which is the left edge of the window anyway. */
+  #titlebar {
     position: relative !important;
+    --cl-spaces-button-width: calc(16px + 2 * var(--button-padding) + 2 * var(--button-border-size));
+  }
 
-    & .toolbarbutton-badge-stack {
-      position: absolute !important;
-      inset-block-start: 0 !important;
-      inset-inline-end: 0 !important;
-    }
+  #titlebar > #toolbar-menubar {
+    anchor-name: --cl-menubar;
+  }
 
-    /* The menus' text sits slightly lower in their box (their label has
-       its own spacing), so the word is nudged down to line up with them. */
-    &::after {
-      content: "Spaces";
-      position: relative;
-      inset-block-start: 1px;
-    }
+  #titlebar:has(> #toolbar-menubar:not([autohide][inactive="true"])) #spacesPinnedButton {
+    position: absolute !important;
+    position-anchor: --cl-menubar;
+    inset-inline-start: calc(anchor(start) + 6px) !important;
+    inset-block: anchor(top) anchor(bottom) !important;
+    margin-block: auto !important;
   }
 
   /* ---------- 3b. Status bar ---------- */
