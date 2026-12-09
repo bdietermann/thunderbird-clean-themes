@@ -229,6 +229,13 @@
     &:not([selected]):hover .tab-background {
       background-color: var(--cl-hover) !important;
     }
+
+    /* Outline-only icons: Thunderbird fills them with a 20% tint of the
+       stroke colour. Same in the spaces bar (section 3). Favicons are
+       bitmaps and ignore this. */
+    & .tab-icon-image {
+      fill: transparent !important;
+    }
   }
 
   .tab-line {
@@ -261,6 +268,13 @@
   /* Colour only: the 1px border is part of the bar's width calculation. */
   .spaces-toolbar:not([hidden]) {
     border-inline-end-color: transparent !important;
+  }
+
+  /* Outline-only icons, as in the tabs (section 2): no 20% tint fill.
+     Thunderbird sets the fill on the icon inside the button, not on the
+     button, so the icon is matched here. */
+  .spaces-toolbar-button :is(img, .toolbarbutton-icon) {
+    fill: transparent !important;
   }
 
   /* ---------- 3b. Status bar ---------- */
