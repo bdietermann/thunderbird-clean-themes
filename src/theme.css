@@ -167,6 +167,38 @@
     grid-column: 1;
   }
 
+  /* A little room between the window edge and "File". Not on a menu bar
+     hidden until Alt is pressed, which must take no width (below). */
+  #titlebar > #toolbar-menubar:not([autohide][inactive="true"]) {
+    padding-inline-start: 6px !important;
+  }
+
+  /* Menus (File, Edit, ...) highlighted like toolbar buttons, the same as
+     the Spaces button beside them (section 3): button padding with 3px
+     above and below, rounded corners, and the toolbar button's hover
+     colour and hover border, instead of the small flat menu highlight.
+     Both get the same fixed height (one line of the menu font, the padding
+     and the border), so they line up whatever each one's content is. */
+  #mail-menubar > menu,
+  #spacesPinnedButton {
+    box-sizing: border-box !important;
+    block-size: calc(1lh + 6px + 2 * var(--button-border-size)) !important;
+    min-block-size: 0 !important;
+    margin-block: 0 !important;
+    padding: 3px var(--button-padding) !important;
+    font: menu !important;
+    line-height: normal !important;
+    color: inherit !important;
+    background-color: transparent !important;
+    border: var(--button-border-size) solid transparent !important;
+    border-radius: var(--button-border-radius) !important;
+  }
+
+  :is(#mail-menubar > menu[_moz-menuactive="true"], #spacesPinnedButton:is(:hover, [open="true"])):not([disabled]) {
+    background-color: var(--toolbar-button-hover-background-color) !important;
+    border-color: var(--toolbar-button-hover-border-color) !important;
+  }
+
   #titlebar > unified-toolbar {
     grid-row: 1;
     grid-column: 2;
@@ -287,6 +319,41 @@
 
   .spaces-toolbar-bottom-container {
     order: 2 !important;
+  }
+
+  /* With the spaces bar hidden, Thunderbird puts a "Spaces Menu" button at
+     the start of the toolbar. Shown as the word "Spaces" in the menu font,
+     like the menus (File, Edit, ...), instead of an icon. The button has
+     no label of its own (only a tooltip), so the text is fixed and not
+     translated. A theme cannot add an access key, so no letter is
+     underlined. */
+  #spacesPinnedButton {
+    /* Thunderbird's margin left a wide gap after Help. Size, padding and
+       hover are shared with the menus (section 2). */
+    margin-inline-start: 0 !important;
+
+    & .toolbarbutton-icon {
+      display: none !important;
+    }
+
+    /* The (now empty) icon stack still added height, making the button
+       taller than the menus. Taken out of the flow; it only carries the
+       unread badge, which now sits at the button's top corner. */
+    position: relative !important;
+
+    & .toolbarbutton-badge-stack {
+      position: absolute !important;
+      inset-block-start: 0 !important;
+      inset-inline-end: 0 !important;
+    }
+
+    /* The menus' text sits slightly lower in their box (their label has
+       its own spacing), so the word is nudged down to line up with them. */
+    &::after {
+      content: "Spaces";
+      position: relative;
+      inset-block-start: 1px;
+    }
   }
 
   /* ---------- 3b. Status bar ---------- */
