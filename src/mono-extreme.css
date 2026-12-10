@@ -7,20 +7,15 @@
 
 /* ================================================================
  * Edge-to-edge variant (Clean Mono Extreme Light, Dark and Auto).
- * Mono keeps the tinted header and spaces bar of Clean Light / Dark;
- * here they take the content colour too, so the whole window is one
+ * Mono keeps the tinted header of Clean Light / Dark; here it takes the
+ * content colour too (and so does the transparent spaces bar over it,
+ * see theme.css), so the whole window is one
  * surface. Only overrides of src/mono.css; same selectors, later in
  * the file, so these win.
  * ================================================================ */
 /* Same guard as theme.css: in high-contrast mode none of this applies and
    Thunderbird's own colours are used. */
 @media not (prefers-contrast) {
-  :root {
-    /* Spaces bar in the content colour. Thunderbird's own variable, so it
-       needs !important. */
-    --spaces-bg-color: var(--cl-content) !important;
-  }
-
   /* Window header (menu bar, search toolbar, window buttons): content
      colour. The colour sits on the toolbox, which spans the full window
      width and carries the window's rounded top corners. */
@@ -34,9 +29,6 @@
   #tabs-toolbar {
     /* The tab strip's own background, over the toolbox's. */
     background-color: var(--cl-content) !important;
-    /* Same hard-shadow extension as for #messengerBody in mono.css, to fill
-       the strip's part of the area under the spaces bar. */
-    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-content) !important;
   }
 
   /* Tabs: on a content-coloured strip the active tab is a tinted pill, the

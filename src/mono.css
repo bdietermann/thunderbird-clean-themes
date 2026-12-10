@@ -16,10 +16,12 @@
 @media not (prefers-contrast) {
   /* One surface: folder pane, message list, reader and status bar all take
      the content colour. The tint is kept for the window header (menu bar,
-     toolbar, tabs), the spaces bar beside it and the compose toolbar. */
+     toolbar, tabs) and the compose toolbar. The transparent spaces bar
+     (theme.css) shows the header tint at the top and the content colour
+     below it. */
   :root {
     /* Every chrome rule in theme.css reads --cl-chrome, so pointing it at
-       the content colour turns frame, spaces bar, folder pane and status bar
+       the content colour turns frame, folder pane and status bar
        into the same surface as the message list. Our own token, which
        Thunderbird never sets, so no !important. */
     --cl-chrome: var(--cl-content);
@@ -30,24 +32,6 @@
     /* Hides all pane dividers listed in section 4 of theme.css: with one
        surface there is no colour edge for the line to mark. */
     --cl-pane-divider: transparent;
-    /* The spaces bar takes the header's tint, as in Clean Light / Dark, so
-       header and bar frame the single-surface panes. Painted, not
-       transparent: the window behind the bar is transparent (see below).
-       Thunderbird's own variable, so it needs !important. */
-    --spaces-bg-color: var(--cl-header) !important;
-  }
-
-  /* The window itself is transparent behind the spaces bar (Betterbird keeps
-     it that way for the rounded window corners). The content area and the
-     status bar start to the right of the bar, so their colour is extended
-     left underneath it, the same way as the header band below. */
-  #messengerBody,
-  #status-bar {
-    /* A hard shadow (no blur, no spread) is a copy of the box in the given
-       colour. Shifted left by the spaces bar's width, it fills the area
-       under the bar. The width falls back to 0px, i.e. no shadow, where
-       Thunderbird does not define the variable. */
-    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-content) !important;
   }
 
   /* Window header (menu bar, search toolbar, tab strip): the same as in
@@ -66,9 +50,6 @@
   #tabs-toolbar {
     /* The tab strip's own background, over the toolbox's. */
     background-color: var(--cl-header) !important;
-    /* Hard-shadow extension as for #messengerBody above, to fill the
-       strip's part of the area under the spaces bar. */
-    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-header) !important;
   }
 
   /* Compose window: the toolbar keeps the tint, so the formatting and

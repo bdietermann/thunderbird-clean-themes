@@ -66,8 +66,10 @@
     --tabs-toolbar-background-color: transparent !important;
     --tabs-toolbar-box-shadow: none !important;
 
-    /* Spaces bar */
-    --spaces-bg-color: var(--cl-chrome) !important;
+    /* Spaces bar: transparent in every theme, so it shows whatever lies
+       under it: the header at the top, the content area and status bar
+       below (their colour is extended under the bar, section 3). */
+    --spaces-bg-color: transparent !important;
     --spaces-bg-image: none !important;
 
     /* Global search field */
@@ -306,6 +308,22 @@
   /* Colour only: the 1px border is part of the bar's width calculation. */
   .spaces-toolbar:not([hidden]) {
     border-inline-end-color: transparent !important;
+  }
+
+  /* The bar is transparent (section 1), but so is the window behind it
+     (Betterbird keeps it that way for the rounded window corners). The
+     content area, status bar and tab strip start to the right of the bar,
+     so their colour is extended left underneath it. A hard shadow (no
+     blur, no spread) is a copy of the box in the given colour; shifted
+     left by the bar's width, it fills the area under the bar. The width
+     falls back to 0px, i.e. no shadow, where Thunderbird does not define
+     the variable. --cl-chrome is the tint here, the content colour in
+     Mono, and inside the toolbox whatever Mono / Mono Extreme give the
+     header, so one rule serves every theme. */
+  #messengerBody,
+  #status-bar,
+  #tabs-toolbar {
+    box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-chrome) !important;
   }
 
   /* Outline-only icons, as in the tabs (section 2): no 20% tint fill.
