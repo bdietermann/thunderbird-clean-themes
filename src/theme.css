@@ -1141,6 +1141,23 @@
     --toolbarbutton-active-bordercolor: transparent !important;
   }
 
+  /* Same buttons, icon only and outline only, in the reader and in a
+     message opened in a tab (both are about:message). The label is hidden
+     the way Thunderbird's own "Icons" toolbar mode does it, so the
+     tooltip still names the button. The icon loses its 20% tint fill, as
+     in the tabs (section 2) and the spaces bar (section 3); split buttons
+     (Reply All, Forward) have the icon on their inner button, matched too. */
+  #header-view-toolbar {
+    & .toolbarbutton-text {
+      display: none !important;
+    }
+
+    & .toolbarbutton-icon {
+      fill: transparent !important;
+      margin-inline-end: 0 !important;
+    }
+  }
+
   /* Space between the buttons and the sender. They share one row that
      wraps, and in a reader narrower than 768px it becomes a column with the
      buttons on top; Thunderbird puts no gap between the lines in either
