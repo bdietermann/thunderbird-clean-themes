@@ -503,6 +503,14 @@
     display: none !important;
   }
 
+  /* With the icon gone, the name sits far from the twisty. Pull the name
+     left rather than moving the twisty, so the arrows stay where they are.
+     Rows without children keep an empty twisty slot, so all names at one
+     depth still line up. */
+  #folderTree li:not([data-server-type]) > .container > .name {
+    margin-inline-start: 0px !important;
+  }
+
   /* Gap above every account that follows another row: between two accounts,
      and where the accounts start after the unified folders. Each account's
      folders stay together, so the accounts read as separate blocks. */
