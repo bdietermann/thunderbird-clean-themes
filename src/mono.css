@@ -16,9 +16,9 @@
 @media not (prefers-contrast) {
   /* One surface: folder pane, message list, reader and status bar all take
      the content colour. The tint is kept for the window header (menu bar,
-     toolbar, tabs) and the compose toolbar. The transparent spaces bar
-     (theme.css) shows the header tint at the top and the content colour
-     below it. */
+     toolbar, tabs) and the compose toolbar. The header spans the full
+     window width and the transparent spaces bar (theme.css) starts below
+     it, so the bar shows the content colour. */
   :root {
     /* Every chrome rule in theme.css reads --cl-chrome, so pointing it at
        the content colour turns frame, folder pane and status bar

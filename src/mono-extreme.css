@@ -8,9 +8,7 @@
 /* ================================================================
  * Edge-to-edge variant (Clean Mono Extreme Light, Dark and Auto).
  * Mono keeps the tinted header of Clean Light / Dark; here it takes the
- * content colour too (and so does the transparent spaces bar over it,
- * see theme.css), so the whole window is one
- * surface. Only overrides of src/mono.css; same selectors, later in
+ * content colour too, so the whole window is one surface. Only overrides of src/mono.css; same selectors, later in
  * the file, so these win.
  * ================================================================ */
 /* Same guard as theme.css: in high-contrast mode none of this applies and

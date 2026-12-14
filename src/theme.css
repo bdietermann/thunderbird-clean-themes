@@ -176,7 +176,8 @@
   }
 
   /* With the spaces bar hidden, the Spaces button sits before "File"
-     (section 3); the menus start after it. */
+     (section 3); the menus start after it. With the bar shown the button
+     is gone and the menus move left into its place. */
   #titlebar:has(#spacesPinnedButton:not([hidden])) > #toolbar-menubar:not([autohide][inactive="true"]) {
     padding-inline-start: calc(6px + var(--cl-spaces-button-width)) !important;
   }
@@ -321,9 +322,29 @@
      Mono, and inside the toolbox whatever Mono / Mono Extreme give the
      header, so one rule serves every theme. */
   #messengerBody,
-  #status-bar,
-  #tabs-toolbar {
+  #status-bar {
     box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-chrome) !important;
+  }
+
+  /* Thunderbird moves the window header (menu bar, search toolbar, tab
+     strip) right by the bar's width. The spaces sit at the bottom of the
+     bar (below), so its top is free: the header keeps the full window
+     width instead, and the bar starts below it. Menus and tabs then stay
+     where they are whether the bar shows or not. The bar is fixed to the
+     window, so it is anchored to the bottom of the toolbox, whose height
+     depends on the menu bar, density and add-on toolbars. Not while the
+     toolbar is customised, where Thunderbird drops the shift too. */
+  #navigation-toolbox {
+    anchor-name: --cl-toolbox;
+  }
+
+  :root:not(.customizingUnifiedToolbar) .spaces-toolbar:not([hidden]) {
+    position-anchor: --cl-toolbox;
+    inset-block-start: anchor(bottom) !important;
+
+    & ~ #navigation-toolbox #titlebar {
+      margin-inline-start: 0 !important;
+    }
   }
 
   /* Outline-only icons, as in the tabs (section 2): no 20% tint fill.
