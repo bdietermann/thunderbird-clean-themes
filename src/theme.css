@@ -532,6 +532,14 @@
     margin-inline-start: 0px !important;
   }
 
+  /* The new-mail star (12px) normally hangs over the folder icon
+     (margin-inline: -4px -8px). With the icon hidden it covered the first
+     letters of the name. Shift it left into the twisty slot instead; the net
+     width stays 0, so names with and without a star still line up. */
+  #folderTree li:not([data-server-type]) > .container > .new-icon {
+    margin-inline: -6px 0 !important;
+  }
+
   /* Gap above every account that follows another row: between two accounts,
      and where the accounts start after the unified folders. Each account's
      folders stay together, so the accounts read as separate blocks. */
