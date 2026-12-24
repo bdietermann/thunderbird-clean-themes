@@ -8,7 +8,7 @@
     "gecko": {
       "id": "clean-dark@bdietermann.clean-themes",
       "strict_min_version": "153.0",
-      "update_url": "https://celest-watches.com/clean-themes/updates.json"
+      "update_url": "https://github.com/bdietermann/thunderbird-clean-themes/releases/latest/download/updates.json"
     }
   },
   "theme": {
