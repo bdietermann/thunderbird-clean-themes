@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Clean Mono Dark",
   "description": "Fewer borders, a tinted header and one surface colour for the panes below. Dark.",
-  "version": "1.1.7",
+  "version": "2",
   "author": "bdietermann, based on work by Tamás Baka",
   "browser_specific_settings": {
     "gecko": {
