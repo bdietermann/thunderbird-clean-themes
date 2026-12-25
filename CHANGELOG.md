@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1 (2026-12-25)
+
+**Message list and reader**
+
+- Attachments sit right below the message header instead of at the bottom of the message. Click the attachment bar to show or hide the list; the expand arrow is gone. The expanded list has the same background as the header, takes at most an eighth of the reader (Thunderbird allows a quarter) and scrolls; it can no longer be resized by dragging. To have the list open by default, right-click the attachment bar and tick "Initially Show Attachment Pane" (Thunderbird's own setting).
+
 ## 2.0 (2026-12-25)
 
 First release of bdietermann's fork of Tamás Baka's Clean themes. Made and tested with Thunderbird 162 on Windows; Linux and macOS are untested.

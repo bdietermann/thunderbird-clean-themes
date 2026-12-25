@@ -1203,4 +1203,55 @@
   #headerSenderToolbarContainer {
     row-gap: 12px !important;
   }
+
+  /* Attachments right below the header, above the notification bars and
+     the message, instead of at the bottom. #messagepanebox is a column flex
+     box (header, notifications, message, splitter, attachments, find bar),
+     so order moves them on screen only; keyboard order is unchanged. */
+  #messagepanebox > #singleMessage {
+    order: -2 !important;
+  }
+
+  #messagepanebox > #attachmentView {
+    order: -1 !important;
+    /* Thunderbird's line above the bar would sit right under the header;
+       the message's own top border already separates the bar from it. */
+    border-block-start: none !important;
+  }
+
+  /* The splitter resizes its neighbours in document order (the message
+     above it, the attachments below), so after the move dragging it would
+     work backwards. Without it the expanded list keeps Thunderbird's own
+     limit (its natural height, at most a quarter of the pane) and scrolls
+     within it. */
+  #messagepanebox > #attachment-splitter {
+    display: none !important;
+  }
+
+  /* No expand arrow: a click anywhere on the bar ("2 attachments", the
+     size, the empty space) already opens and closes the list, and the bar
+     itself takes the keyboard (Tab, Enter). Clicking a single attachment's
+     name still opens that file. */
+  #attachmentToggle {
+    display: none !important;
+  }
+
+  /* The expanded list on the same background as the header above it:
+     Thunderbird paints it --layout-background-2 (the gray tint), the header
+     has none of its own and shows #messagepanebox through. Transparent shows
+     the same, in every theme. Only the reader's list: the compose window's
+     #attachmentBucket is an .attachmentList too. */
+  #attachmentList {
+    background-color: transparent !important;
+  }
+
+  /* Expanded, the attachments take at most an eighth of the reader before
+     the list scrolls; Thunderbird allows a quarter, which pushed the
+     message far down now that the list sits above it. Never less than
+     about the bar and two rows, so a short reader still shows something.
+     --preferred-height is the list's full height, set by Thunderbird, so
+     a short list is not padded out. */
+  #attachmentView.list-expanded {
+    max-block-size: min(var(--preferred-height), max(15%, 6em)) !important;
+  }
 }
