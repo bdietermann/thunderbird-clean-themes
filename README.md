@@ -61,9 +61,9 @@ The themes share one stylesheet:
 
 `./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
 
-Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<run number>` (e.g. `2.42`), so installed themes update. The manifests hold only the major version; local builds are `<major>.0`.
+Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<minor>.<patch>`, so installed themes update. The manifests hold `<major>.<minor>`; the patch counts the releases of that minor version (2.0.1, 2.0.2, …). Local builds are `<major>.<minor>.0`, so any release replaces them.
 
-For a big change, raise the major version in all nine manifests and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
+For a notable set of changes, raise the minor (or major) version in all nine manifests and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
 
 ## Contributing
 

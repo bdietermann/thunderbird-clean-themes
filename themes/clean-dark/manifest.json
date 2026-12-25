@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Clean Dark",
   "description": "Fewer borders, two surfaces and one accent colour. Dark.",
-  "version": "2",
+  "version": "2.0",
   "author": "bdietermann, based on work by Tamás Baka",
   "browser_specific_settings": {
     "gecko": {

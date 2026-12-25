@@ -7,7 +7,7 @@ First release of bdietermann's fork of Tamás Baka's Clean themes. Made and test
 **Install and updates**
 
 - New theme ids (`…@bdietermann.clean-themes`): the themes install next to the original Clean themes instead of replacing them. Install a 2.x release by hand once and remove the originals; later versions arrive on their own from this repository's GitHub releases.
-- New version numbers: releases are numbered `2.<build>` (for example 2.42), a new major version after the original 1.x.
+- New version numbers: a new major version after the original 1.x. Releases are numbered `2.0.1`, `2.0.2`, …; this changelog lists minor versions (2.0, 2.1, …), each covering all its releases.
 
 **New themes**
 

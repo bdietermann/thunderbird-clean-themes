@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Clean Mono Extreme Auto",
   "description": "One surface colour from edge to edge, header included. Follows the system light or dark setting.",
-  "version": "2",
+  "version": "2.0",
   "author": "bdietermann, based on work by Tamás Baka",
   "browser_specific_settings": {
     "gecko": {

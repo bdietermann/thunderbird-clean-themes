@@ -12,12 +12,14 @@
 #   ./build.sh update=false    no update_url: Thunderbird never replaces them
 #
 # Environment (optional; the release workflow sets both):
-#   BUILD_NUMBER  second part of the version. The manifests hold only the
-#                 major version (2); a build makes it <major>.<BUILD_NUMBER>
-#                 (2.42), so every release is newer than the last and
-#                 Thunderbird updates. Without it the version is <major>.0,
-#                 older than any release, so the next update check replaces
-#                 a local build with the latest release.
+#   PATCH         third part of the version. The manifests hold
+#                 <major>.<minor> (2.0); a build makes it
+#                 <major>.<minor>.<PATCH> (2.0.3). The release workflow
+#                 counts releases per minor version from 1 (2.0.1, 2.0.2,
+#                 ...), so every release is newer than the last and
+#                 Thunderbird updates. Without it the patch is 0, older than
+#                 any release, so the next update check replaces a local
+#                 build with the latest release.
 #   RELEASE_BASE  base URL of the GitHub releases. Default:
 #                 https://github.com/bdietermann/thunderbird-clean-themes/releases
 #                 The built manifests get
@@ -34,14 +36,14 @@ field() { sed -n "s/^[[:space:]]*\"$1\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$2" 
 version=$(field version themes/clean-light/manifest.json)
 [ -n "$version" ] || { echo "No version in themes/clean-light/manifest.json" >&2; exit 1; }
 case "$version" in
-  *[!0-9]*) echo "Manifest version must be the major number alone (e.g. \"1\"), not $version." >&2; exit 1 ;;
+  *[!0-9.]*|.*|*.|*..*|*.*.*|"${version%.*}") echo "Manifest version must be <major>.<minor> (e.g. \"2.0\"), not $version." >&2; exit 1 ;;
 esac
 base_version=$version
-build_number=${BUILD_NUMBER:-0}
-case "$build_number" in
-  ''|*[!0-9]*) echo "BUILD_NUMBER must be a number, not $build_number." >&2; exit 1 ;;
+patch=${PATCH:-0}
+case "$patch" in
+  ''|*[!0-9]*) echo "PATCH must be a number, not $patch." >&2; exit 1 ;;
 esac
-version="$base_version.$build_number"
+version="$base_version.$patch"
 update=true
 for arg in "$@"; do
   case "$arg" in
@@ -102,7 +104,7 @@ for dir in themes/*/; do
       exit 1
     fi
   fi
-  # The built version is <major>.<build number>.
+  # The built version is <major>.<minor>.<patch>.
   sed -i "s|\\(\"version\"[[:space:]]*:[[:space:]]*\"\\)[^\"]*\"|\\1$version\"|" "$work/manifest.json"
   name_sed=$(printf '%s' "$name" | sed 's/[\/&]/\\&/g')
   sed "s/@NAME@/$name_sed/; s/@VERSION@/$version/" src/theme.css > "$work/theme.css"

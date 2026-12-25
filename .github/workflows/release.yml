@@ -1,9 +1,11 @@
 # Builds the themes on every push to main and publishes them as a GitHub
 # release. Installed themes check
 #   <repo>/releases/latest/download/updates.json
-# and update to the newest release, because each build's version is
-# <major>.<run number> (2 -> 2.<run>) and so is always higher than the last.
-# Renaming this file resets the run number: raise the major version then.
+# and update to the newest release. The manifests hold <major>.<minor>; each
+# release adds the next free patch number for it, counted from the v<major>.<minor>.*
+# tags on GitHub (2.0 -> v2.0.1, v2.0.2, ...), so every release is newer than
+# the last. Patch 0 is left to local builds, so every release is newer than
+# those too.
 name: Release
 
 on:
@@ -30,15 +32,21 @@ jobs:
   release:
     runs-on: ubuntu-slim
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build
         env:
-          BUILD_NUMBER: ${{ github.run_number }}
           RELEASE_BASE: ${{ github.server_url }}/${{ github.repository }}/releases
         run: |
           # zip is part of the ubuntu-slim image; install it only if missing.
           command -v zip >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zip; }
+          # Next patch for <major>.<minor>: one above the highest existing
+          # v<major>.<minor>.<n> tag, or 1 if there is none (0 is for local
+          # builds).
+          base=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' themes/clean-light/manifest.json | head -n 1)
+          last=$(git ls-remote --tags origin "refs/tags/v$base.*" \
+            | sed -n "s|.*refs/tags/v$base\.\([0-9][0-9]*\)\$|\1|p" | sort -n | tail -n 1)
+          export PATCH=$(( ${last:-0} + 1 ))
           ./build.sh
           version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' dist/updates.json | head -n 1)
           echo "VERSION=$version" >> "$GITHUB_ENV"
