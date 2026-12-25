@@ -6,7 +6,24 @@
 # src/mono-extreme.css after it for the Mono Extreme themes). The theme
 # name and version in the stylesheet header come from the manifest.
 #
-# Needs: sh, sed, zip. Run from anywhere: ./build.sh
+# Needs: sh, sed, zip. Run from anywhere:
+#   ./build.sh                 themes update themselves from this fork's
+#                              GitHub releases
+#   ./build.sh update=false    no update_url: Thunderbird never replaces them
+#
+# Environment (optional; the release workflow sets both):
+#   BUILD_NUMBER  second part of the version. The manifests hold only the
+#                 major version (2); a build makes it <major>.<BUILD_NUMBER>
+#                 (2.42), so every release is newer than the last and
+#                 Thunderbird updates. Without it the version is <major>.0,
+#                 older than any release, so the next update check replaces
+#                 a local build with the latest release.
+#   RELEASE_BASE  base URL of the GitHub releases. Default:
+#                 https://github.com/bdietermann/thunderbird-clean-themes/releases
+#                 The built manifests get
+#                 update_url = $RELEASE_BASE/latest/download/updates.json
+#                 and dist/updates.json points each theme at
+#                 $RELEASE_BASE/download/v<version>/<key>-<version>.xpi.
 set -eu
 cd "$(dirname "$0")"
 
@@ -16,6 +33,27 @@ field() { sed -n "s/^[[:space:]]*\"$1\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$2" 
 
 version=$(field version themes/clean-light/manifest.json)
 [ -n "$version" ] || { echo "No version in themes/clean-light/manifest.json" >&2; exit 1; }
+case "$version" in
+  *[!0-9]*) echo "Manifest version must be the major number alone (e.g. \"1\"), not $version." >&2; exit 1 ;;
+esac
+base_version=$version
+build_number=${BUILD_NUMBER:-0}
+case "$build_number" in
+  ''|*[!0-9]*) echo "BUILD_NUMBER must be a number, not $build_number." >&2; exit 1 ;;
+esac
+version="$base_version.$build_number"
+update=true
+for arg in "$@"; do
+  case "$arg" in
+    update=true|update=false) update=${arg#update=} ;;
+    *) echo "Unknown argument: $arg (use update=false to build without updates)" >&2; exit 1 ;;
+  esac
+done
+release_base=${RELEASE_BASE:-https://github.com/bdietermann/thunderbird-clean-themes/releases}
+release_base=${release_base%/}
+[ "$update" = true ] || release_base=
+# Escapes a value for the replacement side of sed s|...|...|.
+sed_esc() { printf '%s' "$1" | sed 's/[|&\\]/\\&/g'; }
 
 rm -rf dist
 mkdir -p dist/work
@@ -29,33 +67,43 @@ for dir in themes/*/; do
   # A missing name would still build, but give a broken stylesheet header;
   # a missing id leaves the theme without a fixed identity in Thunderbird.
   [ -n "$name" ] && [ -n "$id" ] || { echo "$manifest needs a name and an id." >&2; exit 1; }
-  if [ "$v" != "$version" ]; then
-    echo "$key is version $v, but clean-light is $version. Update all manifests together." >&2
+  if [ "$v" != "$base_version" ]; then
+    echo "$key is version $v, but clean-light is $base_version. Update all manifests together." >&2
     exit 1
   fi
 
   work="dist/work/$key"
   mkdir -p "$work"
-  # The built manifest has no update_url: these are local builds of a fork,
-  # and the upstream address would let Thunderbird replace them with
-  # upstream's releases. The source manifests keep it, so they stay in line
-  # with upstream. When update_url is the last entry in its block, the comma
-  # before it goes too, so the JSON stays valid.
-  awk '
-    /"update_url"[[:space:]]*:/ {
-      if ($0 !~ /,[[:space:]]*\r?$/) {
-        cr = (prev ~ /\r$/) ? "\r" : ""
-        sub(/,[[:space:]]*\r?$/, cr, prev)
-      }
-      next
+  if [ -n "$release_base" ]; then
+    # update_url points at this fork's GitHub releases.
+    sed "s|\\(\"update_url\"[[:space:]]*:[[:space:]]*\"\\)[^\"]*\"|\\1$(sed_esc "$release_base")/latest/download/updates.json\"|" \
+        "$manifest" > "$work/manifest.json"
+    grep -q "\"update_url\": *\"$release_base/" "$work/manifest.json" || {
+      echo "$manifest: update_url could not be set." >&2
+      exit 1
     }
-    { if (have) print prev; prev = $0; have = 1 }
-    END { if (have) print prev }
-  ' "$manifest" > "$work/manifest.json"
-  if grep -q '"update_url"' "$work/manifest.json"; then
-    echo "$manifest: update_url could not be removed." >&2
-    exit 1
+  else
+    # update=false: the built manifest has no update_url, so Thunderbird
+    # never replaces the theme. When update_url is the last entry in its
+    # block, the comma before it goes too, so the JSON stays valid.
+    awk '
+      /"update_url"[[:space:]]*:/ {
+        if ($0 !~ /,[[:space:]]*\r?$/) {
+          cr = (prev ~ /\r$/) ? "\r" : ""
+          sub(/,[[:space:]]*\r?$/, cr, prev)
+        }
+        next
+      }
+      { if (have) print prev; prev = $0; have = 1 }
+      END { if (have) print prev }
+    ' "$manifest" > "$work/manifest.json"
+    if grep -q '"update_url"' "$work/manifest.json"; then
+      echo "$manifest: update_url could not be removed." >&2
+      exit 1
+    fi
   fi
+  # The built version is <major>.<build number>.
+  sed -i "s|\\(\"version\"[[:space:]]*:[[:space:]]*\"\\)[^\"]*\"|\\1$version\"|" "$work/manifest.json"
   name_sed=$(printf '%s' "$name" | sed 's/[\/&]/\\&/g')
   sed "s/@NAME@/$name_sed/; s/@VERSION@/$version/" src/theme.css > "$work/theme.css"
   case "$key" in
@@ -79,3 +127,23 @@ cp dist/*.xpi dist/conversations-clean.css dist/conversations-clean-README.md "d
 echo "built dist/$bundle.zip"
 
 rm -rf dist/work
+
+# updates.json for Thunderbird's update check (used from the GitHub release).
+if [ -n "$release_base" ]; then
+  {
+    printf '{\n  "addons": {\n'
+    sep=''
+    for dir in themes/*/; do
+      key=$(basename "$dir")
+      id=$(field id "${dir}manifest.json")
+      printf '%s    "%s": {\n      "updates": [\n        {\n' "$sep" "$id"
+      printf '          "version": "%s",\n' "$version"
+      printf '          "update_link": "%s/download/v%s/%s-%s.xpi"\n' "$release_base" "$version" "$key" "$version"
+      printf '        }\n      ]\n    }'
+      sep=',
+'
+    done
+    printf '\n  }\n}\n'
+  } > dist/updates.json
+  echo "built dist/updates.json"
+fi

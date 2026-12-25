@@ -1,5 +1,56 @@
 # Changelog
 
+## 2.0 (2026-12-25)
+
+First release of bdietermann's fork of Tamás Baka's Clean themes. Made and tested with Thunderbird 162 on Windows; Linux and macOS are untested.
+
+**Install and updates**
+
+- New theme ids (`…@bdietermann.clean-themes`): the themes install next to the original Clean themes instead of replacing them. Install a 2.x release by hand once and remove the originals; later versions arrive on their own from this repository's GitHub releases.
+- New version numbers: releases are numbered `2.<build>` (for example 2.42), a new major version after the original 1.x.
+
+**New themes**
+
+- Clean Mono Extreme Light, Dark and Auto: one surface from edge to edge, window header and spaces bar included. The active tab is a tinted pill, the only tint in the window chrome.
+- Clean Mono Light, Dark and Auto now keep the tinted window header and spaces bar of Clean Light and Dark; only the panes below are one surface.
+
+**Accent colour**
+
+- The accent follows Thunderbird's own setting (Settings > Appearance > Accent colour) instead of always the system colour. The default, following the system, looks as before.
+- Account icons in the folder pane use the accent, or the colour set for the account in Account Settings.
+
+**Window header and tabs**
+
+- The menu bar (File, Edit, …) sits on the same row as the search toolbar, to its left, instead of on a row of its own. The search field is narrower, a quarter of the window width.
+- Menus are highlighted like toolbar buttons. With the spaces bar hidden, the Spaces button sits before File.
+- The menu bar no longer moves when the spaces bar is collapsed.
+- The active tab's title is bold. Tab icons are outlines without the tinted fill.
+- A tab's close button (×) appears only while the pointer is over the tab.
+
+**Spaces bar**
+
+- Transparent in every theme, so it takes the colour of what lies behind it.
+- The spaces (Mail, Address Book, Calendar, …) sit at the bottom of the bar.
+- Icons in the spaces bar and in the spaces menu are outlines without the tinted fill.
+
+**Folder pane**
+
+- No folder icons; account icons stay. Account names are bold, with a gap between accounts.
+- Unread and total counts are the same size as folder names.
+- The new-mail star sits left of the folder name, where the expand arrow is, instead of covering its first letters. Adjusted spacing between the arrow and the name.
+
+**Message list and reader**
+
+- Clean Light, Dark and Auto have thin divider lines between the folder pane and the message list, and between the message list and the reader in the three-column layout. The Mono themes have none.
+- The column header row above the message list has no background of its own.
+- Message header buttons (Reply, Forward, Archive, Junk, Delete, More) are icons only, without outline or tinted fill; the tooltip still names each one. More space between the buttons and the sender.
+
+**Calendar, tasks and Today pane**
+
+- The headers of the calendar views and the task list have no background of their own.
+- The events section of the Today pane has no lines between its parts, and the current-date box has no gray tint. The New Event button is centred. The Mono themes add space at the pane's left and right edges.
+- Task list: no lines above and below the column headers, which are bold.
+
 ## 1.1.7 (2026-10-30)
 
 - Automatic updates: the themes now update themselves like any other add-on. Thunderbird checks once a day, or right away with Check for Updates in the Add-ons and Themes gear menu. Install 1.1.7 by hand once; later versions arrive on their own. The look is unchanged.

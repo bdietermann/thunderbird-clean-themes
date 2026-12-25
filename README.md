@@ -16,7 +16,7 @@ Nine themes for Thunderbird and Betterbird that take out the boxes, borders and 
 | **Clean Mono Auto** | Clean Mono Light or Clean Mono Dark, following your system's setting |
 | **Clean Mono Extreme Auto** | Clean Mono Extreme Light or Clean Mono Extreme Dark, following your system's setting |
 
-All nine use your system's accent colour.
+All nine use the accent colour chosen in Thunderbird under Settings > Appearance, which follows your system's accent colour by default.
 
 Screenshots, a before-and-after comparison and more details of the original themes: **https://celest-watches.com/clean-themes/**
 
@@ -24,7 +24,7 @@ This is a fork of [Clean themes](https://github.com/bakatamas/thunderbird-clean-
 
 ## Install
 
-1. Download a theme's `.xpi` file from [Releases](https://github.com/bakatamas/thunderbird-clean-themes/releases). If your browser offers to install it, choose to save it.
+1. Download a theme's `.xpi` file from [Releases](https://github.com/bdietermann/thunderbird-clean-themes/releases). If your browser offers to install it, choose to save it.
 2. In Thunderbird, open the menu and choose **Add-ons and Themes**.
 3. Click the gear icon, choose **Install Add-on From File**, and pick the file.
 4. Under **Themes**, enable it. You can install all nine and switch between them there.
@@ -33,7 +33,7 @@ To go back, enable one of Thunderbird's built-in themes in the same list.
 
 Installed themes update themselves from this repository's releases like any other add-on. Thunderbird checks once a day, or right away with **Check for Updates** in the gear menu.
 
-Requires Thunderbird or Betterbird 153 or later. Made and tested with Betterbird 153 on Linux; Windows and macOS are untested. The themes restyle parts of Thunderbird that can change between releases, so a future update may undo some of the look.
+Requires Thunderbird or Betterbird 153 or later. This fork is made and tested with Thunderbird 162 on Windows; Linux and macOS are untested. (The original themes were made with Betterbird 153 on Linux.) The themes restyle parts of Thunderbird that can change between releases, so a future update may undo some of the look.
 
 ## Thunderbird Conversations
 
@@ -59,9 +59,11 @@ The themes share one stylesheet:
 - `src/mono-extreme.css` is appended after that for the three Mono Extreme themes
 - `themes/<name>/manifest.json` holds each theme's name, version and colours
 
-`./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest the microsite serves, all into `dist/`. It needs `sh`, `sed` and `zip`.
+`./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
 
-For a new version, change `"version"` in all nine manifests, update the version line at the top of `conversations/conversations-clean.css` and `conversations/README.md`, add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
+Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<run number>` (e.g. `2.42`), so installed themes update. The manifests hold only the major version; local builds are `<major>.0`.
+
+For a big change, raise the major version in all nine manifests and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
 
 ## Contributing
 

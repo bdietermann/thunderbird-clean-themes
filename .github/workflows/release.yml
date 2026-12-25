@@ -1,0 +1,61 @@
+# Builds the themes on every push to main and publishes them as a GitHub
+# release. Installed themes check
+#   <repo>/releases/latest/download/updates.json
+# and update to the newest release, because each build's version is
+# <major>.<run number> (2 -> 2.<run>) and so is always higher than the last.
+# Renaming this file resets the run number: raise the major version then.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # Only what ends up in the built files: a README or screenshot change
+    # should not push an identical update to every installed theme.
+    paths:
+      - 'src/**'
+      - 'themes/**'
+      - 'conversations/**'
+      - 'build.sh'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          RELEASE_BASE: ${{ github.server_url }}/${{ github.repository }}/releases
+        run: |
+          # zip is part of the ubuntu-slim image; install it only if missing.
+          command -v zip >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zip; }
+          ./build.sh
+          version=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' dist/updates.json | head -n 1)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          files="dist/*.xpi dist/clean-themes-$VERSION.zip dist/updates.json"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Re-run of the same workflow run: replace the files.
+            gh release upload "$tag" $files --clobber
+          else
+            gh release create "$tag" $files \
+              --target "$GITHUB_SHA" \
+              --title "Clean themes $VERSION" \
+              --notes "Built from ${GITHUB_SHA}." \
+              --latest
+          fi
