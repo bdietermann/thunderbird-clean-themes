@@ -17,7 +17,7 @@
 @media not (prefers-contrast) {
   /* ---------- 1. Palette and token overrides ---------- */
   :root {
-    --cl-content: light-dark(#ffffff, #1c1c1e);
+    --cl-content: light-dark(#ffffff, #18181b);
     --cl-chrome: light-dark(#f0f0f3, #29292c);
     --cl-hairline: light-dark(#e4e4e8, #38383c);
     --cl-text: light-dark(#1d1d1f, #f2f2f4);
@@ -1140,6 +1140,20 @@
       --read-status-stroke: var(--cl-accent-ink) !important;
     }
 
+    /* Unread cards on the same surface as read ones. Thunderbird
+       (threadCard.css) gives them --color-surface-raised and a drop shadow.
+       Raised is white in light mode, so only the shadow showed there; in
+       dark mode it is #2b2b2f, about the same as the hover tint on #18181b, so
+       unread looked hovered. Bold text and the dot still mark them.
+       Selected, current, hovered and focused cards keep their highlight. */
+    & .card-layout[data-properties~="unread"]:not(.selected, .current, :hover, :focus, :focus-within) {
+      --tree-card-background: transparent !important;
+    }
+
+    & .card-layout[data-properties~="unread"] .card-container {
+      box-shadow: none !important;
+    }
+
     /* Per-row menu and empty star appear on hover or keyboard focus only */
     & .card-layout:not(:hover, :focus-within) .tree-button-more,
     & .card-layout:not(:hover, :focus-within, [data-properties~="flagged"]) .button-star {
@@ -1166,6 +1180,16 @@
     & .card-container .subject {
       color: inherit !important;
     }
+  }
+
+  /* Table view: Thunderbird paints unread rows --color-surface-raised. In
+     light mode that is white, the same as --cl-content, so it never showed;
+     in dark mode it is #2b2b2f on #18181b, a lifted band under every unread
+     message. Unread rows keep their bold text and unread dot, on the same
+     surface as read ones. Selection, focus and hover are left alone (the
+     same exclusions as Thunderbird's rule). */
+  [is="tree-view-table-body"] > .table-layout[data-properties~="unread"]:not(.selected, .current, :hover, :focus, :focus-within) {
+    background-color: transparent !important;
   }
 
   /* ---------- 8. Message header ---------- */

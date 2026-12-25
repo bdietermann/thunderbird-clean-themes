@@ -5,6 +5,8 @@
 **Message list and reader**
 
 - Attachments sit right below the message header instead of at the bottom of the message. Click the attachment bar to show or hide the list; the expand arrow is gone. The expanded list has the same background as the header, takes at most an eighth of the reader (Thunderbird allows a quarter) and scrolls; it can no longer be resized by dragging. To have the list open by default, right-click the attachment bar and tick "Initially Show Attachment Pane" (Thunderbird's own setting).
+- Dark themes: the mail surface is a touch darker (#18181b), the colour Thunderbird's dark message mode uses for the message itself, so the message no longer sits on a slightly different shade from the header and the list.
+- Dark themes: unread messages no longer look highlighted, in card and table view. They are bold, with the unread dot, on the same background as read ones, and unread cards lose their drop shadow (in light themes too).
 
 ## 2.0 (2026-12-25)
 
