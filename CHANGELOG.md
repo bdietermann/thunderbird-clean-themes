@@ -50,6 +50,7 @@ First release of bdietermann's fork of Tamás Baka's Clean themes. Made and test
 **Message list and reader**
 
 - Clean Light, Dark and Auto have thin divider lines between the folder pane and the message list, and between the message list and the reader in the three-column layout. The Mono themes have none.
+- Card view: no lines between messages; spacing alone separates them. The attachment, tag and star icons at the bottom right sit a little higher.
 - The column header row above the message list has no background of its own.
 - Message header buttons (Reply, Forward, Archive, Junk, Delete, More) are icons only, without outline or tinted fill; the tooltip still names each one. More space between the buttons and the sender.
 

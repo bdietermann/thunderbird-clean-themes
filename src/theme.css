@@ -1075,9 +1075,8 @@
 
   /* ---------- 7. Message list (card view) ---------- */
   #threadTree[rows="thread-card"] {
-    /* Inset hairline between rows */
+    /* No line between cards: spacing alone separates them. */
     & .card-layout > td {
-      background: linear-gradient(var(--cl-hairline), var(--cl-hairline)) no-repeat 14px 100% / calc(100% - 28px) 1px !important;
       padding-inline-end: 8px !important;
     }
 
@@ -1099,6 +1098,14 @@
 
     &:not(.cards-row-compact) .card-container .thread-card-dynamic-row {
       row-gap: max(0px, calc(var(--thread-card-content-gap) - 1px)) !important;
+    }
+
+    /* Attachment, tags, junk and star (bottom right) a little higher, closer
+       to the subject. Moved on screen only: the row height and the
+       "N replies" button beside them stay where they are. In two-line
+       cards they share the subject's row and are left alone. */
+    &:not(.cards-row-compact) .card-container .thread-card-icon-info {
+      translate: 0 -6px !important;
     }
 
     /* Sender picture added by the Auto Profile Picture extension:
