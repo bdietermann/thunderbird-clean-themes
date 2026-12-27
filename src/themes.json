@@ -17,6 +17,18 @@
       "toolbar_field_border": "#4a4a4e"
     }
   },
+  "variants": {
+    "mono": {
+      "--cl-chrome": "var(--cl-content)",
+      "--cl-sidebar-divider": "var(--cl-hairline)",
+      "--cl-today-pane-inset": "10px"
+    },
+    "mono-extreme": {
+      "--cl-header": "var(--cl-content)",
+      "--cl-tab-selected": "var(--cl-tint)",
+      "--cl-tab-text": "var(--cl-text-2)"
+    }
+  },
   "themes": [
     {
       "key": "clean-light",
@@ -24,8 +36,7 @@
       "name": "Clean Light",
       "description": "Fewer borders, two surfaces and one accent colour. Light.",
       "color_scheme": "light",
-      "palette": "light",
-      "stylesheets": ["theme.css"]
+      "palette": "light"
     },
     {
       "key": "clean-dark",
@@ -33,16 +44,14 @@
       "name": "Clean Dark",
       "description": "Fewer borders, two surfaces and one accent colour. Dark.",
       "color_scheme": "dark",
-      "palette": "dark",
-      "stylesheets": ["theme.css"]
+      "palette": "dark"
     },
     {
       "key": "clean-auto",
       "id": "clean-auto@bdietermann.clean-themes",
       "name": "Clean Auto",
       "description": "Fewer borders, two surfaces and one accent colour. Follows the system light or dark setting.",
-      "color_scheme": "system",
-      "stylesheets": ["theme.css"]
+      "color_scheme": "system"
     },
     {
       "key": "clean-mono-light",
@@ -51,7 +60,9 @@
       "description": "Fewer borders, a tinted header and one surface colour for the panes below. Light.",
       "color_scheme": "light",
       "palette": "light",
-      "stylesheets": ["theme.css", "mono.css"]
+      "variants": [
+        "mono"
+      ]
     },
     {
       "key": "clean-mono-dark",
@@ -60,7 +71,9 @@
       "description": "Fewer borders, a tinted header and one surface colour for the panes below. Dark.",
       "color_scheme": "dark",
       "palette": "dark",
-      "stylesheets": ["theme.css", "mono.css"]
+      "variants": [
+        "mono"
+      ]
     },
     {
       "key": "clean-mono-auto",
@@ -68,7 +81,9 @@
       "name": "Clean Mono Auto",
       "description": "Fewer borders, a tinted header, one surface colour for the panes below and one accent colour. Follows the system light or dark setting.",
       "color_scheme": "system",
-      "stylesheets": ["theme.css", "mono.css"]
+      "variants": [
+        "mono"
+      ]
     },
     {
       "key": "clean-mono-extreme-light",
@@ -77,8 +92,13 @@
       "description": "One surface colour from edge to edge, header included. Light.",
       "color_scheme": "light",
       "palette": "light",
-      "colors": { "toolbar": "#ffffff" },
-      "stylesheets": ["theme.css", "mono.css", "mono-extreme.css"]
+      "colors": {
+        "toolbar": "#ffffff"
+      },
+      "variants": [
+        "mono",
+        "mono-extreme"
+      ]
     },
     {
       "key": "clean-mono-extreme-dark",
@@ -87,8 +107,13 @@
       "description": "One surface colour from edge to edge, header included. Dark.",
       "color_scheme": "dark",
       "palette": "dark",
-      "colors": { "toolbar": "#18181b" },
-      "stylesheets": ["theme.css", "mono.css", "mono-extreme.css"]
+      "colors": {
+        "toolbar": "#18181b"
+      },
+      "variants": [
+        "mono",
+        "mono-extreme"
+      ]
     },
     {
       "key": "clean-mono-extreme-auto",
@@ -96,7 +121,10 @@
       "name": "Clean Mono Extreme Auto",
       "description": "One surface colour from edge to edge, header included. Follows the system light or dark setting.",
       "color_scheme": "system",
-      "stylesheets": ["theme.css", "mono.css", "mono-extreme.css"]
+      "variants": [
+        "mono",
+        "mono-extreme"
+      ]
     }
   ]
 }

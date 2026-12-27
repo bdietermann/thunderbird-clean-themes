@@ -8,6 +8,10 @@
 - Dark themes: the mail surface is a touch darker (#18181b), the colour Thunderbird's dark message mode uses for the message itself, so the message no longer sits on a slightly different shade from the header and the list.
 - Dark themes: unread messages no longer look highlighted, in card and table view. They are bold, with the unread dot, on the same background as read ones, and unread cards lose their drop shadow (in light themes too).
 
+**All themes**
+
+- No lines between the panes (folder pane, message list, reader, Today Pane; address book; calendar and tasks) in Clean Light, Dark and Auto either, as in the Mono themes. The colour change between the panes sets them apart. Hovering or dragging a divider still highlights it.
+
 **Compose window**
 
 - Attachments sit right below the address and subject fields, above the formatting bar and the message, instead of at the bottom. The list takes at most about an eighth of the window and scrolls; it can no longer be resized by dragging. The expand arrow is gone here too; click the attachment bar to show or hide the list.

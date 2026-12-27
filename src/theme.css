@@ -18,7 +18,10 @@
   /* ---------- 1. Palette and token overrides ---------- */
   :root {
     --cl-content: light-dark(#ffffff, #18181b);
-    --cl-chrome: light-dark(#f0f0f3, #29292c);
+    /* The gray tint. Rules read the surface tokens below, which the Mono
+       variants repoint; only what is tinted in every theme (the compose
+       toolbar) reads it directly. */
+    --cl-tint: light-dark(#f0f0f3, #29292c);
     --cl-hairline: light-dark(#e4e4e8, #38383c);
     --cl-text: light-dark(#1d1d1f, #f2f2f4);
     --cl-text-2: light-dark(#6e6e73, #a1a1a8);
@@ -26,10 +29,48 @@
     --cl-pill: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.13));
     --cl-field: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.1));
     --cl-radius: 7px;
-    /* Switch for the lines between the panes in mail, address book and
-       calendar (list in section 4). var(--cl-hairline) shows all of them,
-       transparent hides all of them. */
-    --cl-pane-divider: var(--cl-hairline);
+    /* The lines between the panes in mail, address book and calendar (list
+       in section 4). Hidden in every theme: the colour change between the
+       panes, or in Mono the space, sets them apart. var(--cl-hairline)
+       would bring all of them back. */
+    --cl-pane-divider: transparent;
+
+    /* Variant switches. The values here are Clean Light / Dark / Auto. The
+       variants of src/themes.json change only these: the build adds them as a :root block after this file, so
+       every rule stays in this file. Our own tokens, which Thunderbird
+       never sets, so the variants need no !important.
+       Mono ("mono"): one surface. Folder pane, message list, reader and
+         status bar take the content colour; the window header (menu bar,
+         toolbar, tabs) and the compose toolbar keep the tint.
+       Mono Extreme ("mono", then "mono-extreme"): the header takes the
+         content colour too, so the whole window is one surface.
+
+       --cl-chrome: the panes beside the content (folder pane, status bar,
+         contacts sidebar, ...). Every chrome rule reads it, so pointing it
+         at the content colour makes them one surface with the message
+         list. Mono: var(--cl-content).
+       --cl-header: window header (menu bar, toolbar, tab strip). Inside
+         #navigation-toolbox --cl-chrome is pointed at it (section 2), so
+         header rules that read --cl-chrome get it too. Mono Extreme:
+         var(--cl-content).
+       --cl-tab-selected / --cl-tab-text: the active tab's pill, the text of
+         the other tabs. Mono Extreme: var(--cl-tint) and var(--cl-text-2).
+         On the content-coloured strip the active tab is a tinted pill, the
+         only tint in the window chrome, and stands out by text colour too.
+       --cl-sidebar-divider: the line between the compose window's contacts
+         sidebar and the page; in the page colour, so invisible next to the
+         tinted sidebar. Mono: var(--cl-hairline), as the sidebar is the
+         page colour too and its edge needs the line.
+       --cl-today-pane-inset: space at the today pane's sides. Mono: 10px,
+         as without a divider or colour change the pane's content would
+         touch the message list. */
+    --cl-chrome: var(--cl-tint);
+    --cl-header: var(--cl-tint);
+    --cl-tab-selected: var(--cl-content);
+    --cl-tab-text: var(--cl-text);
+    --cl-sidebar-divider: var(--cl-content);
+    --cl-today-pane-inset: 0px;
+
     /* Accent: the one chosen under Settings > Appearance > Accent colour.
        Thunderbird puts it in --selected-item-color (with
        --selected-item-text-color for text on top of it); the default,
@@ -141,8 +182,16 @@
   }
 
   /* ---------- 2. Window frame, toolbar, tab strip ---------- */
+  /* The header takes --cl-header. The tokens are pointed at it inside the
+     toolbox, so every rule below that reads them (toolbar, tab strip,
+     menus) gets it, while --cl-chrome stays the pane colour outside. The
+     toolbox spans the full window width and carries the window's rounded
+     top corners. */
   #navigation-toolbox {
-    background-color: var(--cl-chrome) !important;
+    --cl-chrome: var(--cl-header);
+    --lwt-accent-color: var(--cl-header) !important;
+    --toolbar-background-color: var(--cl-header) !important;
+    background-color: var(--cl-header) !important;
     background-image: none !important;
   }
 
@@ -237,6 +286,8 @@
   }
 
   #tabs-toolbar {
+    /* The tab strip's own background, over the toolbox's. */
+    background-color: var(--cl-header) !important;
     background-image: none !important;
     box-shadow: none !important;
     padding: 2px 6px 6px !important;
@@ -263,9 +314,15 @@
       border-radius: var(--cl-radius) !important;
     }
 
+    /* .tab-background is the pill shape inside the tab; filling it, not
+       the tab, keeps Thunderbird's rounding and margins. */
     &[selected] .tab-background {
       background-image: none !important;
-      background-color: var(--cl-content) !important;
+      background-color: var(--cl-tab-selected) !important;
+    }
+
+    &:not([selected]) {
+      color: var(--cl-tab-text) !important;
     }
 
     &:not([selected]):hover .tab-background {
@@ -319,9 +376,8 @@
      blur, no spread) is a copy of the box in the given colour; shifted
      left by the bar's width, it fills the area under the bar. The width
      falls back to 0px, i.e. no shadow, where Thunderbird does not define
-     the variable. --cl-chrome is the tint here, the content colour in
-     Mono, and inside the toolbox whatever Mono / Mono Extreme give the
-     header, so one rule serves every theme. */
+     the variable. --cl-chrome is the pane colour of the variant, so one
+     rule serves every theme. */
   #messengerBody,
   #status-bar {
     box-shadow: calc(-1 * var(--spaces-total-width, 0px)) 0 0 0 var(--cl-chrome) !important;
@@ -571,8 +627,8 @@
     color: var(--cl-text-2) !important;
   }
 
-  /* Pane dividers, all in one colour set by --cl-pane-divider (section 1),
-     in every layout and theme:
+  /* Pane dividers, all in one colour set by --cl-pane-divider (section 1,
+     hidden), in every layout and theme:
      - mail: folder pane | message list | reader, and the Today Pane
      - address book: address books | contacts | contact details
      - calendar: calendar sidebar | view, view | search results below it,
@@ -677,9 +733,12 @@
 
   /* Menu bar and toolbar: the same 16px gutter from the window edge as
      the page below, room above the menu bar and around the toolbar
-     buttons. Padding on each toolbar, not the toolbox, so Mono's tint on
-     the toolbars covers it. */
+     buttons. Padding on each toolbar, not the toolbox, so the toolbars'
+     colour covers it. The toolbars are the tint in every theme, Mono
+     Extreme included, so the fields and the message below read as one
+     page under a header. */
   #compose-toolbox > toolbar {
+    background-color: var(--cl-tint) !important;
     padding-inline: 16px !important;
   }
 
@@ -1005,8 +1064,10 @@
     border-block-end-color: transparent !important;
   }
 
+  /* Contacts sidebar | page. Not covered by --cl-pane-divider. Hover and
+     drag keep Thunderbird's highlight. */
   #contactsSplitter:not(:hover, .splitter-resizing) {
-    border-color: var(--cl-content) !important;
+    border-color: var(--cl-sidebar-divider) !important;
   }
 
   /* The sidebar's content is a separate document (abContactsPanel.xhtml).
@@ -1055,6 +1116,13 @@
   }
 
   /* ---------- 6b. Today pane ---------- */
+  /* Space between the pane's content and its edges, on both sides so the
+     centred New Event button and day headings stay centred. 0 except in
+     Mono (--cl-today-pane-inset, section 1). */
+  #today-pane-panel {
+    padding-inline: var(--cl-today-pane-inset) !important;
+  }
+
   /* No lines between the parts of the events section: below the
      Events / Tasks header, below the date box (or mini-month), and above
      the event list. Colour only, so the layout does not move. The splitter

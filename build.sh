@@ -5,6 +5,7 @@
 #   src/manifest.json  everything the themes' manifests share, version and
 #                      update_url included
 #   src/themes.json    "palettes": named sets of theme.colors;
+#                      "variants": named sets of --cl-* token values;
 #                      "themes": one entry per theme, in build order:
 #                        key           file name (<key>-<version>.xpi)
 #                        id            add-on id; never change it for a
@@ -13,10 +14,12 @@
 #                        color_scheme  light, dark or system
 #                        palette       optional: a name from "palettes"
 #                        colors        optional: colours on top of the palette
-#                        stylesheets   files in src/, joined in this order
-#                                      into the theme's theme.css
+#                        variants      optional: names from "variants",
+#                                      later ones win
 # Each theme's manifest is src/manifest.json with the theme's entry merged
-# in. @NAME@ and @VERSION@ in the stylesheets become its name and version.
+# in. Its stylesheet is src/theme.css, with @NAME@ and @VERSION@ replaced,
+# and a :root block after it with the tokens of its variants. Each token
+# must be defined in src/theme.css, where its comment says what it does.
 #
 # Needs: sh, jq, sed, zip. Run from anywhere:
 #   ./build.sh                 themes update themselves from the GitHub
@@ -78,6 +81,7 @@ fi
 # Every mistake in src/themes.json at once, one per line.
 problems=$(jq -r '
   (.palettes // {}) as $palettes
+  | (.variants // {}) as $variants
   | if (.themes | type) != "array" or (.themes | length) == 0 then "\"themes\" must list at least one theme"
     else
       (.themes[] | (.key // "?") as $k
@@ -86,11 +90,26 @@ problems=$(jq -r '
           (if .color_scheme | IN("light", "dark", "system") | not then "\($k): color_scheme must be light, dark or system" else empty end),
           (if has("palette") and (.palette as $p | $palettes | has($p | tostring) | not) then "\($k): no palette \"\(.palette)\"" else empty end),
           (if has("colors") and (.colors | type) != "object" then "\($k): colors must be an object" else empty end),
-          (if (.stylesheets | type) != "array" or (.stylesheets | length) == 0 then "\($k): stylesheets must list at least one file" else empty end)),
+          (if has("variants") and (.variants | type) != "array" then "\($k): variants must be a list"
+           else (.variants // [])[] | select(. as $v | $variants | has($v | tostring) | not) | "\($k): no variant \"\(.)\"" end)),
+      ($variants | to_entries[] | .key as $v | .value
+        | if type != "object" then "variant \($v): must be an object of tokens"
+          else to_entries[]
+            | (if .key | test("^--cl-[a-z0-9-]+$") | not then "variant \($v): \(.key) is not a --cl-* token" else empty end),
+              (if (.value | type) != "string" or (.value | test("^[^;{}]+$") | not) then "variant \($v): \(.key) needs a plain CSS value" else empty end)
+          end),
       ([.themes[].key] | group_by(.)[] | select(length > 1) | "\(.[0]): key used twice"),
       ([.themes[].id] | group_by(.)[] | select(length > 1) | "\(.[0]): id used twice")
     end' "$data")
 [ -z "$problems" ] || { printf '%s:\n%s\n' "$data" "$problems" >&2; exit 1; }
+
+# A token theme.css never defines would do nothing: almost always a typo.
+for token in $(jq -r '.variants // {} | .[] | keys[]' "$data" | sort -u); do
+  grep -q -- "^[[:space:]]*$token:" src/theme.css || {
+    echo "$data: $token is not defined in src/theme.css." >&2
+    exit 1
+  }
+done
 
 rm -rf dist
 mkdir -p dist/work
@@ -122,13 +141,24 @@ for key in $keys; do
     ' "$template" > "$work/manifest.json"
 
   name=$(jq -r '.name' "$work/manifest.json")
-  : > "$work/theme.css"
-  for sheet in $(jq -r --arg key "$key" '.themes[] | select(.key == $key) | .stylesheets[]' "$data"); do
-    [ -f "src/$sheet" ] || { echo "$data: $key: no stylesheet src/$sheet." >&2; exit 1; }
-    cat "src/$sheet" >> "$work/theme.css"
-  done
   name_sed=$(printf '%s' "$name" | sed 's/[\/&]/\\&/g')
-  sed -i "s/@NAME@/$name_sed/g; s/@VERSION@/$version/g" "$work/theme.css"
+  sed "s/@NAME@/$name_sed/g; s/@VERSION@/$version/g" src/theme.css > "$work/theme.css"
+  # The variant tokens, after theme.css so they win. Inside the same
+  # high-contrast guard as the rest.
+  jq -r --arg key "$key" '
+    . as $d
+    | ($d.themes[] | select(.key == $key) | .variants // []) as $names
+    | (reduce $names[] as $n ({}; . + $d.variants[$n])) as $tokens
+    | if ($tokens | length) == 0 then empty else
+        "",
+        "/* Variant tokens: \($names | join(", ")), from src/themes.json. What each",
+        "   does: section 1 above. */",
+        "@media not (prefers-contrast) {",
+        "  :root {",
+        ($tokens | to_entries[] | "    \(.key): \(.value);"),
+        "  }",
+        "}"
+      end' "$data" >> "$work/theme.css"
 
   (cd "$work" && zip -qX "../../$key-$version.xpi" manifest.json theme.css)
   echo "built dist/$key-$version.xpi"

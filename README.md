@@ -54,11 +54,9 @@ The screenshots use a demo mailbox; every person, company and address in them is
 
 The themes share one stylesheet:
 
-- `src/theme.css` is used by all nine themes
-- `src/mono.css` is appended to it for the three Mono and the three Mono Extreme themes
-- `src/mono-extreme.css` is appended after that for the three Mono Extreme themes
+- `src/theme.css` is used by all nine themes and holds every rule
 - `src/manifest.json` holds what all nine manifests share: version, author, Thunderbird version, update address
-- `src/themes.json` holds the rest: the frame and toolbar colours (`palettes`) and, for each theme, its key, id, name, description, colour scheme, palette, any colours of its own, and the stylesheets it is made of
+- `src/themes.json` holds the rest: the frame and toolbar colours (`palettes`) and, for each theme, its key, id, name, description, colour scheme, palette, any colours of its own, and its variants. A variant (`mono`, `mono-extreme`) is a set of values for the `--cl-*` switches in section 1 of `theme.css`, which say what each one changes
 
 `./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `jq`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
 
