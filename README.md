@@ -57,13 +57,14 @@ The themes share one stylesheet:
 - `src/theme.css` is used by all nine themes
 - `src/mono.css` is appended to it for the three Mono and the three Mono Extreme themes
 - `src/mono-extreme.css` is appended after that for the three Mono Extreme themes
-- `themes/<name>/manifest.json` holds each theme's name, version and colours
+- `src/manifest.json` holds what all nine manifests share: version, author, Thunderbird version, update address
+- `src/themes.json` holds the rest: the frame and toolbar colours (`palettes`) and, for each theme, its key, id, name, description, colour scheme, palette, any colours of its own, and the stylesheets it is made of
 
-`./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
+`./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `jq`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
 
-Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<minor>.<patch>`, so installed themes update. The manifests hold `<major>.<minor>`; the patch counts the releases of that minor version (2.0.1, 2.0.2, …). Local builds are `<major>.<minor>.0`, so any release replaces them.
+Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<minor>.<patch>`, so installed themes update. `src/manifest.json` holds `<major>.<minor>`; the patch counts the releases of that minor version (2.0.1, 2.0.2, …). Local builds are `<major>.<minor>.0`, so any release replaces them.
 
-For a notable set of changes, raise the minor (or major) version in all nine manifests and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
+For a notable set of changes, raise the minor (or major) version in `src/manifest.json` and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
 
 ## Contributing
 

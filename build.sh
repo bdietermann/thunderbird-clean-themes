@@ -1,18 +1,30 @@
 #!/bin/sh
-# Builds the nine theme files (.xpi) and the all-in-one zip into dist/.
+# Builds the theme files (.xpi) and the all-in-one zip into dist/.
 #
-# Each theme is themes/<name>/manifest.json plus a stylesheet assembled here:
-# src/theme.css, with src/mono.css appended for the Mono themes (and
-# src/mono-extreme.css after it for the Mono Extreme themes). The theme
-# name and version in the stylesheet header come from the manifest.
+# What the themes are lives in src/, not here:
+#   src/manifest.json  everything the themes' manifests share, version and
+#                      update_url included
+#   src/themes.json    "palettes": named sets of theme.colors;
+#                      "themes": one entry per theme, in build order:
+#                        key           file name (<key>-<version>.xpi)
+#                        id            add-on id; never change it for a
+#                                      released theme
+#                        name, description
+#                        color_scheme  light, dark or system
+#                        palette       optional: a name from "palettes"
+#                        colors        optional: colours on top of the palette
+#                        stylesheets   files in src/, joined in this order
+#                                      into the theme's theme.css
+# Each theme's manifest is src/manifest.json with the theme's entry merged
+# in. @NAME@ and @VERSION@ in the stylesheets become its name and version.
 #
-# Needs: sh, sed, zip. Run from anywhere:
-#   ./build.sh                 themes update themselves from this fork's
-#                              GitHub releases
+# Needs: sh, jq, sed, zip. Run from anywhere:
+#   ./build.sh                 themes update themselves from the GitHub
+#                              releases named by update_url
 #   ./build.sh update=false    no update_url: Thunderbird never replaces them
 #
 # Environment (optional; the release workflow sets both):
-#   PATCH         third part of the version. The manifests hold
+#   PATCH         third part of the version. src/manifest.json holds
 #                 <major>.<minor> (2.0); a build makes it
 #                 <major>.<minor>.<PATCH> (2.0.3). The release workflow
 #                 counts releases per minor version from 1 (2.0.1, 2.0.2,
@@ -20,8 +32,8 @@
 #                 Thunderbird updates. Without it the patch is 0, older than
 #                 any release, so the next update check replaces a local
 #                 build with the latest release.
-#   RELEASE_BASE  base URL of the GitHub releases. Default:
-#                 https://github.com/bdietermann/thunderbird-clean-themes/releases
+#   RELEASE_BASE  base URL of the GitHub releases. Default: update_url in
+#                 src/manifest.json without /latest/download/updates.json.
 #                 The built manifests get
 #                 update_url = $RELEASE_BASE/latest/download/updates.json
 #                 and dist/updates.json points each theme at
@@ -29,21 +41,21 @@
 set -eu
 cd "$(dirname "$0")"
 
-# Reads a top-level string field from a manifest. Tolerates any indentation
-# and Windows line endings.
-field() { sed -n "s/^[[:space:]]*\"$1\":[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$2" | head -n 1; }
+template=src/manifest.json
+data=src/themes.json
+command -v jq >/dev/null || { echo "build.sh needs jq (for example: sudo apt install jq)." >&2; exit 1; }
+jq empty "$template" "$data" || { echo "$template or $data is not valid JSON." >&2; exit 1; }
 
-version=$(field version themes/clean-light/manifest.json)
-[ -n "$version" ] || { echo "No version in themes/clean-light/manifest.json" >&2; exit 1; }
-case "$version" in
-  *[!0-9.]*|.*|*.|*..*|*.*.*|"${version%.*}") echo "Manifest version must be <major>.<minor> (e.g. \"2.0\"), not $version." >&2; exit 1 ;;
+base_version=$(jq -r '.version // empty' "$template")
+case "$base_version" in
+  ''|*[!0-9.]*|.*|*.|*..*|*.*.*|"${base_version%.*}") echo "$template: version must be <major>.<minor> (e.g. \"2.0\"), not \"$base_version\"." >&2; exit 1 ;;
 esac
-base_version=$version
 patch=${PATCH:-0}
 case "$patch" in
   ''|*[!0-9]*) echo "PATCH must be a number, not $patch." >&2; exit 1 ;;
 esac
 version="$base_version.$patch"
+
 update=true
 for arg in "$@"; do
   case "$arg" in
@@ -51,69 +63,72 @@ for arg in "$@"; do
     *) echo "Unknown argument: $arg (use update=false to build without updates)" >&2; exit 1 ;;
   esac
 done
-release_base=${RELEASE_BASE:-https://github.com/bdietermann/thunderbird-clean-themes/releases}
-release_base=${release_base%/}
+suffix=/latest/download/updates.json
+if [ -n "${RELEASE_BASE:-}" ]; then
+  release_base=${RELEASE_BASE%/}
+else
+  update_url=$(jq -r '.browser_specific_settings.gecko.update_url // empty' "$template")
+  case "$update_url" in
+    *"$suffix") release_base=${update_url%"$suffix"} ;;
+    *) echo "$template: update_url must end in $suffix." >&2; exit 1 ;;
+  esac
+fi
 [ "$update" = true ] || release_base=
-# Escapes a value for the replacement side of sed s|...|...|.
-sed_esc() { printf '%s' "$1" | sed 's/[|&\\]/\\&/g'; }
+
+# Every mistake in src/themes.json at once, one per line.
+problems=$(jq -r '
+  (.palettes // {}) as $palettes
+  | if (.themes | type) != "array" or (.themes | length) == 0 then "\"themes\" must list at least one theme"
+    else
+      (.themes[] | (.key // "?") as $k
+        | (if (.key | type) != "string" or (.key | test("^[a-z0-9-]+$") | not) then "\($k): key must be lowercase letters, digits and dashes" else empty end),
+          (["id", "name", "description"][] as $f | if (.[$f] | type) != "string" or .[$f] == "" then "\($k): \($f) is missing" else empty end),
+          (if .color_scheme | IN("light", "dark", "system") | not then "\($k): color_scheme must be light, dark or system" else empty end),
+          (if has("palette") and (.palette as $p | $palettes | has($p | tostring) | not) then "\($k): no palette \"\(.palette)\"" else empty end),
+          (if has("colors") and (.colors | type) != "object" then "\($k): colors must be an object" else empty end),
+          (if (.stylesheets | type) != "array" or (.stylesheets | length) == 0 then "\($k): stylesheets must list at least one file" else empty end)),
+      ([.themes[].key] | group_by(.)[] | select(length > 1) | "\(.[0]): key used twice"),
+      ([.themes[].id] | group_by(.)[] | select(length > 1) | "\(.[0]): id used twice")
+    end' "$data")
+[ -z "$problems" ] || { printf '%s:\n%s\n' "$data" "$problems" >&2; exit 1; }
 
 rm -rf dist
 mkdir -p dist/work
 
-for dir in themes/*/; do
-  key=$(basename "$dir")
-  manifest="${dir}manifest.json"
-  name=$(field name "$manifest")
-  v=$(field version "$manifest")
-  id=$(field id "$manifest")
-  # A missing name would still build, but give a broken stylesheet header;
-  # a missing id leaves the theme without a fixed identity in Thunderbird.
-  [ -n "$name" ] && [ -n "$id" ] || { echo "$manifest needs a name and an id." >&2; exit 1; }
-  if [ "$v" != "$base_version" ]; then
-    echo "$key is version $v, but clean-light is $base_version. Update all manifests together." >&2
-    exit 1
-  fi
-
+keys=$(jq -r '.themes[].key' "$data")
+for key in $keys; do
   work="dist/work/$key"
   mkdir -p "$work"
-  if [ -n "$release_base" ]; then
-    # update_url points at this fork's GitHub releases.
-    sed "s|\\(\"update_url\"[[:space:]]*:[[:space:]]*\"\\)[^\"]*\"|\\1$(sed_esc "$release_base")/latest/download/updates.json\"|" \
-        "$manifest" > "$work/manifest.json"
-    grep -q "\"update_url\": *\"$release_base/" "$work/manifest.json" || {
-      echo "$manifest: update_url could not be set." >&2
-      exit 1
-    }
-  else
-    # update=false: the built manifest has no update_url, so Thunderbird
-    # never replaces the theme. When update_url is the last entry in its
-    # block, the comma before it goes too, so the JSON stays valid.
-    awk '
-      /"update_url"[[:space:]]*:/ {
-        if ($0 !~ /,[[:space:]]*\r?$/) {
-          cr = (prev ~ /\r$/) ? "\r" : ""
-          sub(/,[[:space:]]*\r?$/, cr, prev)
-        }
-        next
-      }
-      { if (have) print prev; prev = $0; have = 1 }
-      END { if (have) print prev }
-    ' "$manifest" > "$work/manifest.json"
-    if grep -q '"update_url"' "$work/manifest.json"; then
-      echo "$manifest: update_url could not be removed." >&2
-      exit 1
-    fi
-  fi
-  # The built version is <major>.<minor>.<patch>.
-  sed -i "s|\\(\"version\"[[:space:]]*:[[:space:]]*\"\\)[^\"]*\"|\\1$version\"|" "$work/manifest.json"
+
+  # The shared manifest with the theme's entry merged in. name and
+  # description go right after manifest_version, the order of a hand-written
+  # manifest; Thunderbird does not care.
+  jq --slurpfile data "$data" --arg key "$key" --arg version "$version" \
+     --arg update_url "${release_base:+$release_base$suffix}" '
+    $data[0] as $d
+    | ($d.themes[] | select(.key == $key)) as $t
+    | {manifest_version, name: $t.name, description: $t.description} + .
+    | .version = $version
+    | .browser_specific_settings.gecko = ({id: $t.id} + .browser_specific_settings.gecko)
+    | if $update_url == "" then del(.browser_specific_settings.gecko.update_url)
+      else .browser_specific_settings.gecko.update_url = $update_url end
+    | {theme_experiment} as $experiment
+    | del(.theme_experiment)
+    # The palette, then the colours of the theme itself over it. A theme with
+    # neither (Auto) gets no colours and follows the system.
+    | .theme = ((if $t.palette or $t.colors then {colors: (($d.palettes[$t.palette // ""] // {}) + ($t.colors // {}))} else {} end)
+                + {properties: {color_scheme: $t.color_scheme, content_color_scheme: $t.color_scheme}})
+    | . + $experiment
+    ' "$template" > "$work/manifest.json"
+
+  name=$(jq -r '.name' "$work/manifest.json")
+  : > "$work/theme.css"
+  for sheet in $(jq -r --arg key "$key" '.themes[] | select(.key == $key) | .stylesheets[]' "$data"); do
+    [ -f "src/$sheet" ] || { echo "$data: $key: no stylesheet src/$sheet." >&2; exit 1; }
+    cat "src/$sheet" >> "$work/theme.css"
+  done
   name_sed=$(printf '%s' "$name" | sed 's/[\/&]/\\&/g')
-  sed "s/@NAME@/$name_sed/; s/@VERSION@/$version/" src/theme.css > "$work/theme.css"
-  case "$key" in
-    *mono*) cat src/mono.css >> "$work/theme.css" ;;
-  esac
-  case "$key" in
-    *mono-extreme*) cat src/mono-extreme.css >> "$work/theme.css" ;;
-  esac
+  sed -i "s/@NAME@/$name_sed/g; s/@VERSION@/$version/g" "$work/theme.css"
 
   (cd "$work" && zip -qX "../../$key-$version.xpi" manifest.json theme.css)
   echo "built dist/$key-$version.xpi"
@@ -132,20 +147,10 @@ rm -rf dist/work
 
 # updates.json for Thunderbird's update check (used from the GitHub release).
 if [ -n "$release_base" ]; then
-  {
-    printf '{\n  "addons": {\n'
-    sep=''
-    for dir in themes/*/; do
-      key=$(basename "$dir")
-      id=$(field id "${dir}manifest.json")
-      printf '%s    "%s": {\n      "updates": [\n        {\n' "$sep" "$id"
-      printf '          "version": "%s",\n' "$version"
-      printf '          "update_link": "%s/download/v%s/%s-%s.xpi"\n' "$release_base" "$version" "$key" "$version"
-      printf '        }\n      ]\n    }'
-      sep=',
-'
-    done
-    printf '\n  }\n}\n'
-  } > dist/updates.json
+  jq --arg version "$version" --arg base "$release_base" '
+    {addons: (.themes | map({key: .id, value: {updates: [{
+      version: $version,
+      update_link: "\($base)/download/v\($version)/\(.key)-\($version).xpi"
+    }]}}) | from_entries)}' "$data" > dist/updates.json
   echo "built dist/updates.json"
 fi
