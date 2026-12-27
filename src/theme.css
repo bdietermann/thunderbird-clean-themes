@@ -702,6 +702,14 @@
     --toolbarbutton-icon-fill: var(--cl-accent-ink) !important;
   }
 
+  /* Attach, and add-on buttons such as a Nextcloud share (added at the
+     end), right after Spelling, Save and Contacts instead of pushed to the
+     far end by the toolbar's flexible space. Applies to spaces a user
+     added in Customize too. */
+  #composeToolbar2 > toolbarspring {
+    display: none !important;
+  }
+
   /* Send: filled accent button, like New Message in the main window. */
   #button-send:not([disabled]) {
     --toolbarbutton-icon-fill: currentColor !important;
@@ -853,6 +861,14 @@
     padding-inline: 12px !important;
   }
 
+  /* The bar belongs to the message below: a gap above it, set off from the
+     header fields (or the attachments), and only a small one to the
+     message card (see #messageEditor). Padding, not margin, so the gap
+     shows the page colour. */
+  #FormatToolbox {
+    padding-block-start: 10px !important;
+  }
+
   #FormatToolbar > toolbarbutton {
     color: var(--cl-accent-ink) !important;
   }
@@ -868,10 +884,11 @@
      16px from the window edge. The body is a separate document the theme
      cannot style; Thunderbird paints it #2a2a2e in dark mode, lighter than
      the page, so the frame is drawn on purpose instead of leaving that
-     difference as a stray band. The splitter above it has no line, the
-     card's frame does that job; it can still be dragged. */
+     difference as a stray band. The headers splitter (above the
+     formatting bar) has no line, the card's frame and the gap do that
+     job; it can still be dragged. */
   #messageEditor {
-    margin: 14px 16px 16px !important;
+    margin: 4px 16px 16px !important;
     border: 1px solid var(--cl-hairline) !important;
     border-radius: 10px !important;
     overflow: clip !important;
@@ -879,10 +896,6 @@
 
   #headersSplitter:not(:hover, .splitter-resizing) {
     border-color: transparent !important;
-  }
-
-  #attachmentSplitter:not(:hover, .splitter-resizing) {
-    border-color: var(--cl-hairline) !important;
   }
 
   /* Paragraph and font dropdowns in the formatting toolbar: flat until
@@ -895,6 +908,28 @@
 
   #FormatToolbar > menulist:not([open="true"]) {
     border-color: transparent !important;
+  }
+
+  /* Attachments right below the header fields, above the formatting bar
+     and the message, as in the reader. #composeContentBox is a grid with
+     named areas (order has no effect there), so the template is repeated
+     with the attachment row moved, and the headers splitter above the
+     formatting bar so the bar belongs to the message; the sizes and
+     variables are Thunderbird's own (TB 153+). Placement only: keyboard
+     order is unchanged. The attachment splitter is left out: it resizes the list
+     below it, so above the message dragging would work backwards. */
+  #composeContentBox {
+    grid-template:
+      "contacts contacts-splitter headers" minmax(auto, var(--headersSplitter-height))
+      "contacts contacts-splitter attachment-area" min-content
+      "contacts contacts-splitter headers-splitter" min-content
+      "contacts contacts-splitter format-toolbar" min-content
+      "contacts contacts-splitter message" minmax(33%, 1fr)
+      / minmax(auto, var(--contactsSplitter-width)) min-content minmax(auto, 1fr) !important;
+  }
+
+  #attachmentSplitter {
+    display: none !important;
   }
 
   /* Attachments: part of the page. Size in plain gray instead of a badge,
@@ -926,6 +961,12 @@
     border-block: none !important;
     padding: 0 16px 14px !important;
     gap: 8px !important;
+    /* Above the message, the list takes its natural height up to about an
+       eighth of the window (Thunderbird allows 30%), never less than two
+       rows, then scrolls. auto drops any height set earlier by dragging
+       the splitter, which is now hidden. */
+    block-size: auto !important;
+    max-block-size: max(15vh, 5em) !important;
   }
 
   #attachmentBucket .attachmentItem {
