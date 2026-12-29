@@ -60,9 +60,7 @@ The themes share one stylesheet:
 
 `./build.sh` assembles the nine `.xpi` files, copies the Conversations stylesheet, makes one zip of everything and writes `updates.json`, the update manifest Thunderbird reads from the latest GitHub release, all into `dist/`. It needs `sh`, `jq`, `sed` and `zip`. The built themes update themselves from this repository's releases; `./build.sh update=false` builds them without updates.
 
-Every push to `main` that changes the themes builds them on GitHub and publishes a release with version `<major>.<minor>.<patch>`, so installed themes update. `src/manifest.json` holds `<major>.<minor>`; the patch counts the releases of that minor version (2.0.1, 2.0.2, …). Local builds are `<major>.<minor>.0`, so any release replaces them.
-
-For a notable set of changes, raise the minor (or major) version in `src/manifest.json` and add an entry to [CHANGELOG.md](CHANGELOG.md), and run the build.
+Versions have two parts, `<major>.<minor>` (2.2), set in `src/manifest.json`. A release happens only when a matching tag is pushed: raise the version, add an entry to [CHANGELOG.md](CHANGELOG.md), commit, then `git tag v2.2 && git push origin v2.2`. GitHub builds the themes and publishes them as release `v2.2`, and installed themes update to it. The workflow refuses a tag that does not match the version in `src/manifest.json`. Pushes to `main` alone release nothing.
 
 ## Contributing
 

@@ -1,24 +1,16 @@
-# Builds the themes on every push to main and publishes them as a GitHub
-# release. Installed themes check
+# Builds the themes and publishes them as a GitHub release when a version
+# tag v<major>.<minor> is pushed (git tag v2.2 && git push origin v2.2).
+# Nothing else releases. The tag must match "version" in src/manifest.json
+# at the tagged commit, so the built files carry the tag's version.
+# Installed themes check
 #   <repo>/releases/latest/download/updates.json
-# and update to the newest release. src/manifest.json holds <major>.<minor>;
-# each release adds the next free patch number for it, counted from the
-# v<major>.<minor>.* tags on GitHub (2.0 -> v2.0.1, v2.0.2, ...), so every
-# release is newer than the last. Patch 0 is left to local builds, so every
-# release is newer than those too.
+# and update to the newest release, so each tag must be a higher version
+# than the last.
 name: Release
 
 on:
   push:
-    branches: [main]
-    # Only what ends up in the built files: a README or screenshot change
-    # should not push an identical update to every installed theme.
-    paths:
-      - 'src/**'
-      - 'conversations/**'
-      - 'build.sh'
-      - '.github/workflows/release.yml'
-  workflow_dispatch:
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -36,20 +28,19 @@ jobs:
       - name: Build
         env:
           RELEASE_BASE: ${{ github.server_url }}/${{ github.repository }}/releases
+          TAG: ${{ github.ref_name }}
         run: |
           # Install zip and jq only if the image lacks them.
           missing=
           for tool in zip jq; do command -v "$tool" >/dev/null || missing="$missing $tool"; done
           [ -z "$missing" ] || { sudo apt-get update -qq && sudo apt-get install -y -qq $missing; }
-          # Next patch for <major>.<minor>: one above the highest existing
-          # v<major>.<minor>.<n> tag, or 1 if there is none (0 is for local
-          # builds).
-          base=$(jq -r .version src/manifest.json)
-          last=$(git ls-remote --tags origin "refs/tags/v$base.*" \
-            | sed -n "s|.*refs/tags/v$base\.\([0-9][0-9]*\)\$|\1|p" | sort -n | tail -n 1)
-          export PATCH=$(( ${last:-0} + 1 ))
+          version=$(jq -r .version src/manifest.json)
+          [ "$TAG" = "v$version" ] || {
+            echo "Tag $TAG does not match version \"$version\" in src/manifest.json (expected v$version)." >&2
+            exit 1
+          }
           ./build.sh
-          echo "VERSION=$base.$PATCH" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Publish release
         env:
@@ -62,7 +53,7 @@ jobs:
             gh release upload "$tag" $files --clobber
           else
             gh release create "$tag" $files \
-              --target "$GITHUB_SHA" \
+              --verify-tag \
               --title "Clean themes $VERSION" \
               --notes "Built from ${GITHUB_SHA}." \
               --latest

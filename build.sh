@@ -26,15 +26,7 @@
 #                              releases named by update_url
 #   ./build.sh update=false    no update_url: Thunderbird never replaces them
 #
-# Environment (optional; the release workflow sets both):
-#   PATCH         third part of the version. src/manifest.json holds
-#                 <major>.<minor> (2.0); a build makes it
-#                 <major>.<minor>.<PATCH> (2.0.3). The release workflow
-#                 counts releases per minor version from 1 (2.0.1, 2.0.2,
-#                 ...), so every release is newer than the last and
-#                 Thunderbird updates. Without it the patch is 0, older than
-#                 any release, so the next update check replaces a local
-#                 build with the latest release.
+# Environment (optional; the release workflow sets it):
 #   RELEASE_BASE  base URL of the GitHub releases. Default: update_url in
 #                 src/manifest.json without /latest/download/updates.json.
 #                 The built manifests get
@@ -49,15 +41,12 @@ data=src/themes.json
 command -v jq >/dev/null || { echo "build.sh needs jq (for example: sudo apt install jq)." >&2; exit 1; }
 jq empty "$template" "$data" || { echo "$template or $data is not valid JSON." >&2; exit 1; }
 
-base_version=$(jq -r '.version // empty' "$template")
-case "$base_version" in
-  ''|*[!0-9.]*|.*|*.|*..*|*.*.*|"${base_version%.*}") echo "$template: version must be <major>.<minor> (e.g. \"2.0\"), not \"$base_version\"." >&2; exit 1 ;;
+# <major>.<minor>, used as is. A release is the tag v<version>
+# (.github/workflows/release.yml).
+version=$(jq -r '.version // empty' "$template")
+case "$version" in
+  ''|*[!0-9.]*|.*|*.|*..*|*.*.*|"${version%.*}") echo "$template: version must be <major>.<minor> (e.g. \"2.0\"), not \"$version\"." >&2; exit 1 ;;
 esac
-patch=${PATCH:-0}
-case "$patch" in
-  ''|*[!0-9]*) echo "PATCH must be a number, not $patch." >&2; exit 1 ;;
-esac
-version="$base_version.$patch"
 
 update=true
 for arg in "$@"; do
